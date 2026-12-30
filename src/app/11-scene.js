@@ -111,34 +111,46 @@ async function openScene() {
   }
   draw();
 }
-let sharp = Math.min(2, devicePixelRatio || 1),
-  slow = 0,
+/* Sharpness comes first. The scene moves slowly, so 30 frames a second is plenty, and a slow phone
+   gets fewer frames and an older reflection long before it gets a softer picture. */
+const FINEST = Math.min(3, devicePixelRatio || 1),
+  SOFTEST = Math.min(2, FINEST),
+  MOST = 4.2e6; // pixels in one picture
+let sharp = FINEST,
+  step = 32,
+  late = 0,
   onScreen = true;
 function fitScene() {
   const r = stage.getBoundingClientRect();
   if (r.width && village) {
-    village.size(Math.round(r.width), Math.round(r.height), sharp);
+    const fits = Math.sqrt(MOST / (r.width * r.height));
+    village.size(Math.round(r.width), Math.round(r.height), Math.max(1, Math.min(sharp, fits)));
     scene();
   }
 }
 new IntersectionObserver((e) => (onScreen = e.at(-1).isIntersecting)).observe(stage);
-let lastT = 0,
-  resting = false;
+let lastT = 0;
 function loop(t) {
   requestAnimationFrame(loop);
   if (!village || still.matches || view !== 'home' || document.hidden || !onScreen)
-    return (lastT = 0);
-  if (slow > 90 && (resting = !resting)) return; // a slow phone gets every other frame
-  const gap = lastT ? t - lastT : 16;
-  lastT = t;
+    return (lastT = late = 0);
+  const gap = t - lastT;
+  if (lastT && gap < step - 4) return;
   village.draw(t / 1000, false);
-  // if frames keep arriving late, draw a little less sharply
-  slow = Math.max(0, slow + (gap > 30 && gap < 400 ? 2 : -0.5));
-  if (slow > 60 && sharp > 1) {
-    sharp = Math.max(1, sharp - 0.5);
-    slow = 0;
-    fitScene();
+  if (lastT) {
+    late = Math.max(0, late + (gap > step * 1.8 && gap < 600 ? 1 : -0.4));
+    if (late > 45) {
+      late = 0;
+      if (step < 40) {
+        step = 48;
+        village.ease(4);
+      } else if (sharp > SOFTEST) {
+        sharp = Math.max(SOFTEST, sharp - 0.5);
+        fitScene();
+      } else step = Math.min(90, step + 14);
+    }
   }
+  lastT = t;
 }
 const release = () => !still.matches && village?.release();
 /* a building hops and sends up a lantern when it is lit; the last one sets off all of them */

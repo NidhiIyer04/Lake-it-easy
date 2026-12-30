@@ -113,3 +113,16 @@ test('the line under the greeting changes when tapped, and knows which day is op
   await page.click('#dp');
   await expect(line).toContainText('3 March');
 });
+
+test('the village is drawn at least twice as fine as the page on a sharp screen', async ({
+  page,
+}) => {
+  await openLake(page);
+  await ready(page);
+  const sharpness = () =>
+    page.locator('#lake').evaluate((c) => [c.width / c.clientWidth, Math.min(2, devicePixelRatio)]);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.clock.runFor(200);
+  const [drawn, least] = await sharpness();
+  expect(drawn).toBeGreaterThanOrEqual(least - 0.05);
+});

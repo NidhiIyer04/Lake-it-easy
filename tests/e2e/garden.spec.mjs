@@ -44,3 +44,37 @@ test('the four rooms open from the lake', async ({ page }) => {
     await page.goto('./#home');
   }
 });
+
+test('the planet shows the year, and tapping something on it says which day it was', async ({
+  page,
+}) => {
+  await openLake(page);
+  const days = Object.fromEntries(
+    Array.from({ length: 28 }, (_, i) => [
+      `2027-02-${String(i + 1).padStart(2, '0')}`,
+      { h: { read: 1 }, mood: 1 + (i % 5) },
+    ]),
+  );
+  await bringIn(
+    page,
+    JSON.stringify({
+      ...emptyBackup,
+      days: { ...days, '2027-03-03': { h: { read: 1 } }, '2026-12-31': { h: { read: 1 } } },
+    }),
+  );
+  await page.goto('./#progress');
+  await expect(page.locator('#pyname')).toHaveText('2027');
+  await expect(page.locator('#pcap')).toContainText('The cat is standing on today');
+  const box = await page.locator('#planet').boundingBox();
+  await expect(async () => {
+    // today is turned to face us, a little above the middle, and yesterday stands next to it
+    await page.mouse.click(box.x + box.width / 2 - 12, box.y + box.height * 0.36);
+    await expect(page.locator('#pcap b')).toBeVisible({ timeout: 1000 });
+  }).toPass();
+  await page.locator('#pcap').getByRole('button', { name: 'Go to this day' }).click();
+  await expect(page.locator('#dayh')).toBeVisible();
+  await page.goto('./#progress');
+  await page.click('[id="py-"]');
+  await expect(page.locator('#pyname')).toHaveText('2026');
+  await expect(page.locator('[id="py-"]')).toBeDisabled();
+});

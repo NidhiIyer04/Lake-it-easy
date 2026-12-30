@@ -219,3 +219,101 @@ VIEWS.habit = () => {
     })
     .join('')}</div>`;
 };
+
+/* ---------- the planet: the whole year at once ---------- */
+const planetAt = $('planet');
+let planet = null,
+  pyear = 0,
+  pday = '',
+  pseen = true;
+const pdays = (y) =>
+  Array.from({ length: 12 }, (_, i) => mdays(y + '-' + String(i + 1).padStart(2, '0')))
+    .flat()
+    .map((k) => {
+      const T = now(),
+        m = day(k).mood,
+        began = k >= (set().start || T) || state(k) !== 'blank';
+      return {
+        k,
+        kind: k > T || !began ? 'none' : state(k),
+        hue: m ? PETAL[m - 1] : '#fff3e0',
+        much: +did(k).toFixed(2),
+        shape: Math.floor(hash('fl' + k) * 3),
+        heart: day(k).heart ? 1 : 0,
+        tent: ['leave', 'holiday'].includes(day(k).where) ? placeOf(k)[1] : '',
+      };
+    });
+function drawPlanet() {
+  const T = now(),
+    on = view === 'progress' && !flat;
+  $('globe').hidden = !on;
+  if (!on || !(off || ready())) return;
+  pyear ||= +T.slice(0, 4);
+  $('pyname').textContent = pyear;
+  $('py-').disabled = !Object.keys(S.days).some((k) => k < pyear + '-01-01');
+  $('py+').disabled = pyear >= +T.slice(0, 4);
+  if (!window.openPlanet) return void fetchVillage().then(draw, () => {});
+  if (!planet) {
+    try {
+      planet = window.openPlanet(planetAt, {
+        day(k) {
+          pday = k;
+          drawPlanet();
+        },
+      });
+    } catch {
+      return ($('globe').hidden = true);
+    }
+    new ResizeObserver(fitPlanet).observe(planetAt);
+    new IntersectionObserver((e) => (pseen = e.at(-1).isIntersecting)).observe(planetAt);
+    requestAnimationFrame(spinPlanet);
+  }
+  planet.set({ year: pyear, today: T, sky: sky(), days: pdays(pyear) });
+  fitPlanet();
+  const d = day(pday),
+    n = habits().filter((h) => val(h, pday) > 0).length;
+  html(
+    'pcap',
+    pday && pday.startsWith(String(pyear))
+      ? `<b>${pretty(pday)}</b><span>${
+          [
+            d.mood && MOOD[d.mood - 1],
+            d.heart && 'a heart',
+            placeOf(pday)?.[2],
+            n && pl(n, 'thing') + ' done',
+            state(pday) === 'rest' && 'a rest',
+          ]
+            .filter(Boolean)
+            .join(', ') || 'Only grass, which is fine'
+        }</span>${btn('day', pday, 'Go to this day')}`
+      : '<span>Your year, on a planet of its own. Spin it, or tap something that grew. The cat is standing on today.</span>',
+  );
+  if (still.matches) requestAnimationFrame(() => planet.draw(0, true));
+}
+function fitPlanet() {
+  const r = planetAt.getBoundingClientRect();
+  if (!planet || !r.width) return;
+  const key = [r.width, r.height].map(Math.round).join();
+  if (fitPlanet.was !== key) {
+    fitPlanet.was = key;
+    planet.size(Math.round(r.width), Math.round(r.height), Math.min(2.5, devicePixelRatio || 1));
+  }
+  if (still.matches) planet.draw(0, true);
+}
+let plast = 0;
+function spinPlanet(t) {
+  requestAnimationFrame(spinPlanet);
+  if (view !== 'progress' || still.matches || !pseen || document.hidden || t - plast < 28) return;
+  plast = t;
+  planet.draw(t / 1000, false);
+}
+planetAt.addEventListener('pointermove', () => {
+  if (still.matches && planet) requestAnimationFrame(() => planet.draw(0, true));
+});
+Object.assign(A, {
+  pyear(v) {
+    pyear += +v;
+    pday = '';
+    draw();
+  },
+});

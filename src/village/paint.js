@@ -25,6 +25,7 @@ export const mood = {
   snow: { value: 0 },
   grass: { value: new Color() },
   bloom: { value: new Color() },
+  haze: { value: new Color() },
   stoneA: { value: new Color() },
   stoneB: { value: new Color() },
 };
@@ -35,16 +36,15 @@ const SNOW = `{float up=inverseTransformDirection(normal,viewMatrix).y;
 // The red of the vertex colour holds the height of this step's edge, so grass can spill over it.
 const LAND = `{vec3 nw=inverseTransformDirection(normal,viewMatrix);
   float below=vColor.r*20.-vW.y,a=vW.x*.9+vW.z*.6;
-  float strata=n(vec2(a*.45,vW.y*2.6+n(vec2(a*.8,1.))*1.2)),grain=fbm(vec2(a*2.2,vW.y*3.4));
-  vec3 rock=mix(stoneA,stoneB,smoothstep(.2,.8,strata*.6+grain*.5));
-  rock*=1.-.3*smoothstep(.56,.72,n(vec2(a*3.1,vW.y*.9+4.)));
-  rock*=mix(1.,.62,smoothstep(1.2,3.4,below));
+  float tone=n(vec2(a*.35,vW.y*.55)),band=n(vec2(a*.3,vW.y*2.4));
+  vec3 rock=mix(stoneB,stoneA,clamp(below*.22+(tone-.5)*.5,0.,1.))*(.96+.08*band);
+  rock=mix(rock,haze,smoothstep(1.6,0.,vW.y)*.3);
   float spill=.12+.62*pow(n(vec2(a*2.6,vColor.r*50.)),2.)+.14*n(vec2(a*9.,3.));
-  rock*=mix(.6,1.,smoothstep(0.,.32,below-spill));
-  float patch_=fbm(vW.xz*1.1+2.);
-  vec3 green=grass*mix(.8,1.16,patch_)*mix(.92,1.06,n(vW.xz*14.));
+  rock*=mix(.72,1.,smoothstep(0.,.4,below-spill));
+  float patch_=n(vW.xz*1.1+2.);
+  vec3 green=grass*mix(.88,1.1,patch_);
   vec2 c=floor(vW.xz*4.5);float r=h(c),d=length(fract(vW.xz*4.5)-vec2(.3+h(c+3.)*.4,.3+h(c+9.)*.4));
-  green=mix(green,bloom,step(.8,r)*smoothstep(.17,.1,d)*(1.-snow*.8));
+  green=mix(green,bloom,step(.88,r)*smoothstep(.17,.1,d)*(1.-snow*.8));
   float top=smoothstep(.5,.7,nw.y);
   vec3 k=mix(rock,green*mix(1.,.78,smoothstep(0.,.5,below)),max(top,1.-smoothstep(spill-.03,spill+.03,below)));
   k=mix(k,vec3(.84,.9,1.),snow*.72*top*smoothstep(.3,.55,patch_+.12));
@@ -63,7 +63,7 @@ export function clay({ snow = false, land = false, ...rest } = {}) {
     s.fragmentShader = s.fragmentShader
       .replace(
         'void main() {',
-        `varying vec3 vW;uniform vec3 rim,grass,bloom,stoneA,stoneB;uniform float rimPower,snow;${NOISE}\nvoid main() {`,
+        `varying vec3 vW;uniform vec3 rim,haze,grass,bloom,stoneA,stoneB;uniform float rimPower,snow;${NOISE}\nvoid main() {`,
       )
       .replace(
         '#include <normal_fragment_maps>',
