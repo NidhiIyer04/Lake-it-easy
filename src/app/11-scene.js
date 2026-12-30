@@ -46,11 +46,16 @@ const moonAt = () => {
     t = up ? (h - 5) / 14 : ((h + 5) % 24) / 10;
   return [0.14 + 0.72 * t, 0.56 - 0.18 * Math.sin(Math.PI * t)];
 };
-/* how far through its cycle the moon is on the day being looked at: 0 is new, 0.5 is full */
+/* The moon over the lake shows how the day felt: a thin crescent for heavy, full for glowing.
+   Until a mood is picked it is the real moon for that date. 0 is new, 0.5 is full. */
+const MOONLIT = [0.107, 0.32, 0.5, 0.71, 1]; // how much is lit, the same as the five mood buttons
 const moonAge = () => {
+  const m = day(cur).mood;
+  if (m) return Math.acos(1 - 2 * MOONLIT[m - 1]) / 6.2832;
   const at = cur === now() ? Date.now() : dt(cur).getTime() + 75e6;
   return ((((at / 864e5 - 10962.76) / 29.530588) % 1) + 1) % 1;
 };
+let shown = null; // the shape on screen, which grows or shrinks towards moonAge()
 const mxp = () => [0.7, 0.32, 0.64, 0.74, 0.4, 0.68, 0.28, 0.6][((week() % 8) + 8) % 8];
 function hill(c, y, amp, f, ph, col, rim) {
   c.beginPath();
@@ -299,8 +304,7 @@ function house(i, x, y, u, on, p) {
   g.restore();
   g.lineWidth = 1;
 }
-function moonface(c, x, y, r, p) {
-  let f = moonAge();
+function moonface(c, x, y, r, p, f) {
   c.fillStyle = mix(p.s[1], '#fff1d8', 0.2);
   c.beginPath();
   c.arc(x, y, r, 0, 7);
@@ -525,9 +529,7 @@ function paint() {
   const p = pal(),
     ph = W < 620,
     w = week(),
-    ev = special(),
-    [mxf, myf] = moonAt(),
-    mx = W * mxf;
+    ev = special();
   for (const c of [base, skyC, land]) {
     c.width = W * R;
     c.height = Hh * R;
@@ -650,37 +652,6 @@ function paint() {
       kx.arc(0, 0, 3, 0, 7);
       kx.fill();
       kx.restore();
-    }
-  }
-  const big = ev === 'moonrise',
-    mr = big ? (ph ? 62 : 92) : ph ? 22 : 30,
-    my = big ? hz * 0.7 : hz * myf;
-  glow(
-    kx,
-    mx,
-    my,
-    mr * (big ? 3 : 5),
-    '#fbe6bd',
-    p.st ? (big ? 0.34 : 0.08 + 0.3 * (0.5 - 0.5 * Math.cos(6.2832 * moonAge()))) : 0.6,
-  );
-  if (p.st && !big) moonface(kx, mx, my, mr, p);
-  else {
-    kx.fillStyle = p.m;
-    kx.beginPath();
-    kx.arc(mx, my, mr, 0, 7);
-    kx.fill();
-    if (big) {
-      kx.fillStyle = '#d9c59a50';
-      for (const [a, b, q] of [
-        [-0.35, -0.2, 0.24],
-        [0.3, 0.05, 0.3],
-        [-0.1, 0.45, 0.16],
-        [0.1, -0.55, 0.14],
-      ]) {
-        kx.beginPath();
-        kx.arc(mx + a * mr, my + b * mr, q * mr, 0, 7);
-        kx.fill();
-      }
     }
   }
   /* soft layered land, with mist between */
@@ -917,6 +888,31 @@ function owl(c, x, y, k, s) {
   c.fill();
   c.restore();
 }
+function drawMoon(p, dt) {
+  const ph = W < 620,
+    big = special() === 'moonrise',
+    felt = !!day(cur).mood,
+    to = moonAge(),
+    [fx, fy] = moonAt(),
+    x = W * fx,
+    y = big ? hz * 0.7 : hz * fy,
+    r = big ? (ph ? 62 : 92) : ph ? 22 : 30;
+  if (shown === null || still.matches) shown = to;
+  shown += (to - shown) * (1 - Math.exp(-dt * 2.4));
+  // by day this is the sun, until a mood turns it into a moon
+  if (!felt && (big || !p.st)) {
+    glow(bx, x, y, r * (big ? 3 : 5), '#fbe6bd', big ? 0.34 : 0.6);
+    if (big) return moonface(bx, x, y, r, p, 0.5);
+    bx.fillStyle = p.m;
+    bx.beginPath();
+    bx.arc(x, y, r, 0, 7);
+    bx.fill();
+    return;
+  }
+  const light = 0.5 - 0.5 * Math.cos(6.2832 * shown);
+  glow(bx, x, y, r * (big ? 3 : 5), '#fbe6bd', 0.08 + (felt ? 0.45 : 0.3) * light);
+  moonface(bx, x, y, r, p, shown);
+}
 function skyMove(s, p) {
   const sx2 = bx;
   const ev = special(),
@@ -1034,6 +1030,7 @@ function frame(t) {
   fish = [];
   bx.setTransform(R, 0, 0, R, 0, 0);
   bx.drawImage(skyC, 0, 0, W, Hh);
+  drawMoon(p, dt);
   skyMove(s, p);
   bx.drawImage(land, 0, 0, W, Hh);
   if (anc.deck && s % 75 < 34) {
@@ -1161,7 +1158,7 @@ function frame(t) {
 let gap = 30,
   cost = 4;
 function loop(t) {
-  if (view === 'home' && scrollY < Hh && !document.hidden && !still.matches && t - last > gap) {
+  if (view === 'home' && !document.hidden && !still.matches && t - last > gap) {
     last = t;
     const a = performance.now();
     frame(t);
