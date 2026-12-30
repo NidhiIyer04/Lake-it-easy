@@ -1,5 +1,6 @@
 // Serves dist/ at http://localhost:4173, the way GitHub Pages does.
 import { createServer } from 'node:http';
+import { gzipSync } from 'node:zlib';
 import { readFile } from 'node:fs/promises';
 import { extname, normalize, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -26,9 +27,11 @@ createServer(async (req, res) => {
   if (path.endsWith('/')) path += 'index.html';
   try {
     const body = await readFile(join(dist, path));
+    const type = types[extname(path)] || 'application/octet-stream';
+    const zip = /text|json|xml|svg/.test(type) && /gzip/.test(req.headers['accept-encoding']);
     res
-      .writeHead(200, { 'content-type': types[extname(path)] || 'application/octet-stream' })
-      .end(body);
+      .writeHead(200, { 'content-type': type, ...(zip && { 'content-encoding': 'gzip' }) })
+      .end(zip ? gzipSync(body) : body);
   } catch {
     res
       .writeHead(404, { 'content-type': types['.html'] })

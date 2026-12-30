@@ -175,16 +175,25 @@ const hut = (k, on) => {
 };
 /* each building has its own colour, on the home page and in every chart */
 const HUE = [
-  '#7cc4ea',
-  '#b39df0',
-  '#ff9d6e',
-  '#f7c65a',
-  '#8bcf9b',
-  '#f58ca0',
-  '#d9a3e6',
-  '#ffb0a0',
+  '#5fb3d4',
+  '#8d86dc',
+  '#ef8a68',
+  '#f0b84c',
+  '#7fba8c',
+  '#e5718d',
+  '#c08bd0',
+  '#d9705a',
 ];
-/* a habit as a little scene: dark until it's done, then the windows and the colour come on */
+/* the label on a building, whose button covers the building too */
+function pin(h) {
+  const v = val(h, cur),
+    c = h.kind === 'count',
+    n = total(h);
+  return `<li data-spot="${esc(h.id)}"><button class="home" id="h-${esc(h.id)}" data-a="hab" data-v="${esc(h.id)}" aria-pressed="${v > 0}"><span class="pin">${esc(h.name)}${c ? `<small>${v} of ${h.target || 1}</small>` : n ? `<span class="vh">, ${pl(n, 'day')}</span>` : ''}</span></button>${c && v ? `<button class="less" id="less-${esc(h.id)}" data-a="less" data-v="${esc(h.id)}" aria-label="One less, ${esc(h.name)}">−</button>` : ''}</li>`;
+}
+const restTile = (L) =>
+  `<li class="${L.filter((h) => h.kind !== 'count').length % 2 ? '' : 'wide'}"><button class="nap" id="rest" data-a="rest" aria-pressed="${day(cur).energy === 'rest'}">${sv('cat')}<span>${day(cur).energy === 'rest' ? 'A rest day. Tap to undo' : 'Just rest'}</span></button></li>`;
+/* without the village: a habit as a little scene, dark until it's done, then the windows and the colour come on */
 function tile(h, i) {
   const v = val(h, cur),
     on = v > 0,
@@ -223,7 +232,6 @@ function render() {
     room = !!ROOMS[view],
     isT = cur === T,
     D = day(cur),
-    s = state(cur),
     ok = off || ready();
   $('home').hidden = !home;
   $('page').hidden = home || room;
@@ -246,7 +254,7 @@ function render() {
     : special()
       ? SKYN[special()] + ', over ' + placeName()
       : 'Moored at ' + placeName() + ' this week';
-  $('top').style.setProperty('--c', pal().st ? '#fff8e6' : '#143a43');
+  stage.style.setProperty('--c', pal().st ? '#fff8ee' : '#24224f');
   const par = PARENT[view];
   $('back').hidden = view === 'plan' || view === 'welcome';
   $('back').style.visibility = par ? '' : 'hidden';
@@ -269,28 +277,37 @@ function render() {
     }[par] || '');
   if (home) {
     $('dayh').textContent = !ok
-      ? 'Opening the lake…'
+      ? 'Opening…'
       : isT
-        ? 'What did you get to today?'
+        ? 'Today'
         : cur === add(T, -1)
           ? 'Yesterday'
-          : pretty(cur);
+          : dt(cur).getDate() + ' ' + MON[dt(cur).getMonth()];
     $('dn').disabled = isT;
+    stage.classList.toggle('flat', flat);
+    const list_ = habits();
     html(
       'did',
-      ok
-        ? habits()
-            .map((h, i) => tile(h, i))
-            .join('') +
-            `<li class="${habits().filter((h) => h.kind !== 'count').length % 2 ? '' : 'wide'}"><button class="nap" id="rest" data-a="rest" aria-pressed="${D.energy === 'rest'}">${sv('cat')}<span>${D.energy === 'rest' ? 'A rest day. Tap to undo' : isT ? 'I just rested today' : 'It was a rest day'}</span></button></li>`
-        : '',
+      !ok
+        ? ''
+        : flat
+          ? list_.map(tile).join('') + restTile(list_)
+          : onHill().map(pin).join('') +
+            `<li data-spot="boat"><a class="home" href="#plan"><span class="pin thing">${planLine().replace('Plan what’s left', 'Plan')}</span></a></li><li data-spot="cat"><button class="home" id="rest" data-a="rest" aria-pressed="${D.energy === 'rest'}"><span class="pin thing">${D.energy === 'rest' ? 'Resting' : 'Just rest'}</span></button></li>`,
     );
+    // the hill has room for eight buildings; the rest of the habits sit just below it
+    const below = flat ? [] : list_.slice(8);
+    $('also').hidden = !ok || !below.length;
     html(
-      'tools',
-      ok && isT
-        ? `<a class="ticket" style="--c:#8fd0c3" href="#plan">${sv('boat')}<span>${planLine()}</span></a><a class="ticket" style="--c:#f3a6b5" href="#tangle"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M12 62C-4 20 60 6 68 40S20 92 30 46s70-20 56 14-60 30-52 4 34-30 60 8" fill="none" stroke="#2b1b3d" stroke-width="6" stroke-linecap="round"/></svg><span>Untangle my head</span></a>`
-        : '',
+      'also',
+      below
+        .map(
+          (h) =>
+            `<button id="h-${esc(h.id)}" data-a="hab" data-v="${esc(h.id)}" aria-pressed="${val(h, cur) > 0}">${esc(h.name)}${h.kind === 'count' ? ` <small>${val(h, cur)} of ${h.target || 1}</small>` : ''}</button>`,
+        )
+        .join(''),
     );
+    placeSpots();
     $('feel').hidden = !ok;
     html(
       'moons',
@@ -299,6 +316,8 @@ function render() {
           `<button id="mo${i}" data-a="mood" data-v="${i + 1}" aria-pressed="${D.mood === i + 1}">${phase(i)}${m}</button>`,
       ).join(''),
     );
+    $('paper').hidden = $('jar').hidden = !ok;
+    if (ok) jar();
     if (!noteT && $('note').value !== (D.note || '')) $('note').value = D.note || '';
     $('proud').setAttribute('aria-pressed', !!S.wins['d' + cur]);
     const o = offer(),
@@ -309,7 +328,7 @@ function render() {
     const kept = set().backup || set().start,
       spare =
         local && isT && litAll() >= 7 && kept && gap_(kept, T) >= 14
-          ? `<div class="card" style="--c:#8fd0c3"><h2>Keep a spare copy</h2><p>Your lake lives only on this device. A backup file means you can't lose it.</p>${btn('savefile', '', 'Save a backup file')}${btn('backedup', '', 'Not now')}</div>`
+          ? `<div class="card"><h2>Keep a spare copy</h2><p>Your lake lives only on this device. A backup file means you can't lose it.</p>${btn('savefile', '', 'Save a backup file')}${btn('backedup', '', 'Not now')}</div>`
           : '';
     html(
       'extra',
@@ -317,7 +336,7 @@ function render() {
         ? ok
           ? `<div class="bit"><button class="go" id="bt" data-a="day" data-v="${T}">Back to today</button></div>`
           : ''
-        : `${L === T || fresh ? `<div class="card owl" style="--c:#f7e3b5">${sv('owl')}<h2>An owl left something</h2><p>${mname(L === T ? T.slice(0, 7) : pm)}’s letter is ready to open.</p>${btn('letter', L === T ? T.slice(0, 7) : pm, 'Open it')}</div>` : ''}${spare}${o ? `<div class="card pane" style="--c:#f6b46e"><div class="peek">${win(o[0])}</div><small>One small step, if you're up for it</small><h2>${esc(o[0].steps[o[1]].t)}</h2><p>${esc(o[0].title)}</p><div class="duo"><button class="link" id="os" data-a="didstep">I did this</button><button class="link" id="on" data-a="another">Show me another</button></div></div>` : ''}<div class="card spark" style="--c:#c4a8f0">${sv('star')}${s === 'blank' ? `<small>Tonight's spark</small><h2>Light one lantern to open it.</h2>` : `<small>${KIND[q.k]}</small><h2>${q.t}</h2><div class="duo"><button class="link" id="ks" data-a="keepspark">${S.sparks[T] ? 'Kept in your drawer' : 'Keep this one'}</button><button class="link" id="ts" data-a="story" data-v="tonight">Picture of tonight</button></div>`}</div>`,
+        : `${L === T || fresh ? `<div class="card owl">${sv('owl')}<h2>An owl left something</h2><p>${mname(L === T ? T.slice(0, 7) : pm)}’s letter is ready to open.</p>${btn('letter', L === T ? T.slice(0, 7) : pm, 'Open it')}</div>` : ''}${spare}<div class="card spark"><small>${KIND[q.k]}</small><h2>${q.t}</h2><div class="duo"><button class="link" id="ks" data-a="keepspark">${S.sparks[T] ? 'In your jar' : 'Keep this one'}</button><button class="link" id="ts" data-a="story" data-v="tonight">Picture of tonight</button></div></div>${o ? `<div class="card pane"><div class="peek">${win(o[0])}</div><small>One small step, if you're up for it</small><h2>${esc(o[0].steps[o[1]].t)}</h2><p>${esc(o[0].title)}</p><div class="duo"><button class="link" id="os" data-a="didstep">I did this</button><button class="link" id="on" data-a="another">Another</button></div></div>` : ''}<a class="card tangled" href="#tangle"><svg viewBox="0 0 100 60" aria-hidden="true"><path d="M2 40C20 60 60-10 68 22S24 66 34 28s66-14 50 10-46 18-34 0 30-8 48-2" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg><span><b>Untangle my head</b>Pour it all out, then sort it one thread at a time</span></a>`,
     );
   } else if (room) drawRoom();
   else

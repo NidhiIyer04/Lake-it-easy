@@ -11,13 +11,18 @@
 <noscript><p style="padding:24px">Wickmere needs JavaScript to draw the lake. <a href="about/">Read about it here.</a></p></noscript>
 <p id="warn" role="status" hidden></p>
 <div id="home">
-<header id="sky"><canvas id="lake" aria-label="A small village by a lake, one building for each habit. Tap a building to light it. The same choices are in the list below."></canvas><canvas id="shine" aria-hidden="true"></canvas><div class="shore" aria-hidden="true"><svg viewBox="0 0 400 40" preserveAspectRatio="none"><path d="M0 40V22Q50 2 120 14T250 16 400 8V40Z"/></svg><svg class="reeds" viewBox="0 0 90 70"><g fill="none" stroke-width="2.500" stroke-linecap="round"><path d="M14 70q-2-30-8-46M22 70q0-34 4-54M32 70q2-24 10-36" stroke="#5f9d86"/></g><g fill="#c98a5a"><rect x="22" y="6" width="7" height="17" rx="3.500"/><rect x="2" y="14" width="6" height="15" rx="3"/></g><g transform="translate(58 52)"><path d="M0 18V2" stroke="#5f9d86" stroke-width="2.500"/><g fill="#f58ca0"><circle cx="0" cy="-6" r="5"/><circle cx="-6" cy="0" r="5"/><circle cx="6" cy="0" r="5"/><circle cx="0" cy="5" r="5"/></g><circle cx="0" cy="0" r="3.500" fill="#f7c65a"/></g><g transform="translate(78 60)"><path d="M0 12V2" stroke="#5f9d86" stroke-width="2.500"/><circle cy="-1" r="5" fill="#f7c65a"/></g></svg></div><div id="top"><h1 id="hi">Hello</h1><p id="place" class="sm" style="margin-top:4px"></p></div></header>
-<main id="log">
-<div id="when"><button id="dp" data-a="move" data-v="-1" aria-label="The day before">‹</button><h2 id="dayh">Opening the lake…</h2><button id="dn" data-a="move" data-v="1" aria-label="The day after">›</button></div>
+<section id="stage" aria-label="Your village. Each building is a habit."><canvas id="lake" aria-hidden="true"></canvas>
+<header id="top"><h1 id="hi">Hello</h1><p id="place"></p><div id="when"><button id="dp" data-a="move" data-v="-1" aria-label="The day before">‹</button><h2 id="dayh">Opening…</h2><button id="dn" data-a="move" data-v="1" aria-label="The day after">›</button></div></header>
 <ul id="did"></ul>
-<div id="tools"></div>
-<div id="feel" hidden><div class="felt"><h2 id="feelh">How did it feel?</h2><p>The moon over the lake will follow.</p><div id="moons"></div></div>
-<div class="slip2"><label for="note">One line, if you have one</label><textarea id="note" rows="2" placeholder="Anything at all"></textarea><button id="proud" data-a="proud">I'm proud of this one</button></div></div>
+<div id="feel" role="group" aria-labelledby="feelh" hidden><h2 id="feelh">How did it feel?</h2><div id="moons"></div></div>
+</section>
+<main id="log">
+<div id="also" role="group" aria-label="More habits" hidden></div>
+<div id="paper" hidden><label for="note">One line, if you have one</label><textarea id="note" rows="2" placeholder="Anything at all"></textarea><button id="proud" data-a="proud">I'm proud of this one</button></div>
+<section id="jar" hidden><div id="jarpic" aria-hidden="true"></div><div><h2>Sparks</h2><p id="jarsay"></p></div>
+<div id="kinds" role="group" aria-label="What kind of spark?"></div>
+<label for="sparkt" id="sparkl"></label><textarea id="sparkt" rows="2" maxlength="2000"></textarea><input id="sparks_" type="text" maxlength="300">
+<button id="sparkgo" data-a="addspark">Drop it in the jar</button><ul id="jarlist"></ul></section>
 <div id="extra"></div>
 </main></div>
 

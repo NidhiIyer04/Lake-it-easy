@@ -9,13 +9,13 @@ const STAGES = [
 const STAMPS = ['#d6413f', '#2f6f9f', '#3f8f6b', '#b5527e', '#d98324', '#6a55b3'];
 const post = { tab: 'todo', q: '', open: '', more: 0 };
 const letters = () => vals(S.jobs, (a, b) => (b.at || 0) - (a.at || 0));
-const stage = (j) => (STAGES.some((s) => s[0] === j.stage) ? j.stage : 'todo');
+const stageOf = (j) => (STAGES.some((s) => s[0] === j.stage) ? j.stage : 'todo');
 const web = (u) => (/^https:\/\/[^\s"<>]+$/i.test(u || '') ? u : '');
 /* the letter to send today: the nearest deadline still ahead, then the newest, skipping ones set aside */
 function todaysLetter() {
   const T = now();
   return letters()
-    .filter((j) => stage(j) === 'todo' && !(j.later > T))
+    .filter((j) => stageOf(j) === 'todo' && !(j.later > T))
     .sort(
       (a, b) =>
         (a.by >= T ? a.by : '9').localeCompare(b.by >= T ? b.by : '9') || (b.at || 0) - (a.at || 0),
@@ -31,17 +31,17 @@ const mark = (t) =>
 function postRoom() {
   const all = letters(),
     T = now(),
-    n = (k) => all.filter((j) => stage(j) === k).length,
+    n = (k) => all.filter((j) => stageOf(j) === k).length,
     j = todaysLetter(),
     q = post.q.toLowerCase(),
     hit = (x) =>
       !q || [x.company, x.role, x.place, x.kind, x.notes].join(' ').toLowerCase().includes(q),
-    list = all.filter((x) => (q ? hit(x) : stage(x) === post.tab)),
+    list = all.filter((x) => (q ? hit(x) : stageOf(x) === post.tab)),
     show = list.slice(0, 12 + post.more);
   if (!all.length)
     return `<header class="pohead"><h1>The post office</h1><p>Every application is a letter. Write one, send it, and see who writes back.</p></header><div class="poempty">${stamp({ company: 'You' }, 92)}<h2>No letters yet</h2><p>Add a role you like the look of, or paste a list you already keep in a spreadsheet.</p><button class="big" id="po-new" data-a="ponew">Add a role</button><button class="quiet" id="po-paste" data-a="popaste">Paste from a spreadsheet</button></div>`;
   const line = (x) => {
-    const k = stage(x),
+    const k = stageOf(x),
       u = web(x.link),
       op = post.open === x.id;
     return `<li class="env ${op ? 'open' : ''}"><button id="po-${esc(x.id)}" data-a="poopen" data-v="${esc(x.id)}" aria-expanded="${op}">${stamp(x, 44)}<span><b>${esc(x.company)}</b><span>${esc(x.role)}</span><small>${[esc(x.place), x.by ? 'by ' + pretty(x.by) : ''].filter(Boolean).join(' · ')}</small></span></button>${op ? `<div class="inside">${x.next ? `<p><b>Next</b> ${esc(x.next)}</p>` : ''}${x.who ? `<p><b>Knows someone</b> ${esc(x.who)}</p>` : ''}${x.sent ? `<p><b>Sent</b> ${pretty(x.sent)}</p>` : ''}${x.notes ? `<p>${esc(x.notes)}</p>` : ''}<label for="ps-${esc(x.id)}">Where is this letter?</label><select id="ps-${esc(x.id)}" data-job="${esc(x.id)}">${STAGES.map(([a, b]) => `<option value="${a}" ${a === k ? 'selected' : ''}>${b}</option>`).join('')}</select><div class="acts">${u ? `<a href="${esc(u)}" target="_blank" rel="noopener">Open the posting</a>` : ''}<button id="pe-${esc(x.id)}" data-a="ponew" data-v="${esc(x.id)}">Edit</button></div></div>` : ''}</li>`;

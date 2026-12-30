@@ -12,6 +12,7 @@ const hot = window.claude?.hot,
     }
     route();
     requestAnimationFrame(loop);
+    openScene();
     boot();
   };
 hot?.snapshot?.(() => ({ cur, note: noteT ? $(view === 'page' ? 'jnote' : 'note').value : null }));

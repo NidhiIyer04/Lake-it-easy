@@ -16,7 +16,7 @@ export default [
     },
   },
   {
-    files: ['scripts/**', 'tests/**', '*.mjs'],
+    files: ['scripts/**', 'tests/**', 'src/village/**', '*.mjs'],
     languageOptions: { globals: { ...globals.node, ...globals.browser } },
     rules: { 'no-undef': 'error', 'no-unused-vars': 'error' },
   },

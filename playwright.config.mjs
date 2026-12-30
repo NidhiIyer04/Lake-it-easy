@@ -16,6 +16,7 @@ export default defineConfig({
     baseURL: process.env.BASE_URL || 'http://localhost:4173/',
     timezoneId: 'Asia/Kolkata',
     serviceWorkers: 'block', // offline.spec.mjs turns them back on
+    contextOptions: { reducedMotion: 'reduce' }, // drawing 3D without a graphics card is slow; village.spec.mjs turns motion on
     trace: 'on-first-retry',
   },
   webServer: process.env.BASE_URL

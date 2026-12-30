@@ -25,7 +25,6 @@ let changes = 0, // goes up whenever any record changes
   seenToday = now(),
   view = 'home',
   arg = '',
-  settled = false,
   cal = now().slice(0, 7);
 const got = new Set(),
   pend = {},

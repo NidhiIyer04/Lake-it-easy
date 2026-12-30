@@ -102,12 +102,12 @@ const PAL = {
     st: 0,
   },
 };
-/* the page below the lake takes its colour from the hour: plum at night, mulberry at dusk */
+/* the page below the lake takes its colour from the hour: indigo at night, plum at dusk */
 const GROUND = {
-  night: ['#271c3d', '#1b132c', '#c6b8d8', '#45386a'],
-  dusk: ['#4a2541', '#381a31', '#e0c1cf', '#6d4164'],
-  dawn: ['#4d3357', '#3a2542', '#dac5df', '#6b4d77'],
-  day: ['#1e4a4d', '#16383b', '#b4d0c8', '#356669'],
+  night: ['#1f1946', '#15112f', '#c3b9e6', '#3d3576'],
+  dusk: ['#40265a', '#2d1a42', '#e0c3dc', '#664181'],
+  dawn: ['#4c5590', '#363d6d', '#dbe0f7', '#6e77b5'],
+  day: ['#24667a', '#184c5c', '#cfe9ee', '#43879a'],
 };
 function tint() {
   const [bg, deep, soft, line] = ROOMS[view]?.[0] || GROUND[sky()],

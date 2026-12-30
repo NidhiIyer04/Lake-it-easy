@@ -2,7 +2,7 @@
 import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { execSync } from 'node:child_process';
-import { transformSync } from 'esbuild';
+import { buildSync, transformSync } from 'esbuild';
 
 const root = new URL('../', import.meta.url);
 const read = (f) => readFileSync(new URL(f, root), 'utf8');
@@ -28,6 +28,16 @@ const source = readdirSync(new URL('src/app/', root))
   .join('\n');
 const js = transformSync(`{\n${source}\n}`, { minify: true, target: 'es2022' }).code;
 const shell = read('src/index.html');
+// The village is a real module that uses three.js, so it is bundled rather than joined.
+const village = buildSync({
+  entryPoints: [new URL('src/village/village.js', root).pathname],
+  bundle: true,
+  minify: true,
+  write: false,
+  format: 'iife',
+  target: 'es2022',
+  legalComments: 'none',
+}).outputFiles[0].text;
 // Dawdle travels as one script: its page and styles as a string, then its code.
 const small = (s, loader) => transformSync(s, { loader, minify: true, target: 'es2022' }).code;
 const dawdle = `window.DAWDLE=${JSON.stringify({ page: `<style>${small(read('src/dawdle/dawdle.css'), 'css')}</style>${read('src/dawdle/dawdle.html')}` })};${small(read('src/dawdle/dawdle.js'), 'js')}`;
@@ -41,10 +51,10 @@ if (artifact) {
       .replace('<!-- head -->\n', () => read('src/artifact-head.html'))
       .replace('<!-- styles -->\n', () => `<style>${css}</style>\n`)
       .replace(/<noscript>.*?<\/noscript>\n|<!-- links -->/gs, '')
-      .replace(
-        '<!-- scripts -->\n',
-        () =>
-          `<script>${dawdle.replace(/<\/script/g, '<\\/script')}</script>\n<script>${js}</script>\n`,
+      .replace('<!-- scripts -->\n', () =>
+        [village, dawdle, js]
+          .map((x) => `<script>${x.replace(/<\/script/g, '<\\/script')}</script>\n`)
+          .join(''),
       ),
   );
 } else {
@@ -59,6 +69,7 @@ function site() {
   const files = {
     js: `assets/app.${hash(js)}.js`,
     dawdle: `assets/dawdle.${hash(dawdle)}.js`,
+    village: `assets/village.${hash(village)}.js`,
     css: `assets/app.${hash(css)}.css`,
   };
   let commit = process.env.GITHUB_SHA || '';
@@ -73,6 +84,7 @@ function site() {
 
   write(files.js, js);
   write(files.dawdle, dawdle);
+  write(files.village, village);
   write(files.css, css);
   write('bundle.lint.js', source); // linted, never deployed
   cpSync(new URL('public/', root), new URL(out, root), { recursive: true });
@@ -168,7 +180,9 @@ function site() {
       .replace(
         '<!-- head -->\n',
         () =>
-          head('', title, about, '') + `<meta name="dawdle" content="${files.dawdle}">\n` + ld(app),
+          head('', title, about, '') +
+          `<meta name="dawdle" content="${files.dawdle}">\n<meta name="village" content="${files.village}">\n` +
+          ld(app),
       )
       .replace(
         '<!-- styles -->\n',
@@ -242,6 +256,7 @@ function site() {
     './',
     files.js,
     files.dawdle,
+    files.village,
     files.css,
     'icon.svg',
     'manifest.webmanifest',
@@ -252,7 +267,7 @@ function site() {
   write(
     'sw.js',
     read('src/sw.js')
-      .replace("'{{version}}'", `'${hash(js + dawdle + css + shell)}'`)
+      .replace("'{{version}}'", `'${hash(js + dawdle + village + css + shell)}'`)
       .replace("'{{precache}}'", JSON.stringify(precache)),
   );
 

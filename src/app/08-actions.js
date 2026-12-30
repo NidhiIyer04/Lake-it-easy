@@ -40,7 +40,6 @@ const A = {
   day(v) {
     saveNote();
     cur = v;
-    settled = false;
     to('home');
   },
   move(v) {
@@ -48,7 +47,6 @@ const A = {
     const k = add(cur, +v);
     if (k <= now()) {
       cur = k;
-      settled = false;
       sel = -1;
       draw();
     }
@@ -65,6 +63,7 @@ const A = {
       d.h[v] = c ? (d.h[v] || 0) + 1 : d.h[v] ? 0 : 1;
       if (d.energy === 'rest' && d.h[v]) d.energy = '';
     });
+    if (val(h, cur) > 0) cheer(v);
   },
   less(v) {
     edit(cur, (d) => (d.h[v] = Math.max(0, (d.h[v] || 0) - 1)));
