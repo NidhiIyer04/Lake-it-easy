@@ -6,6 +6,9 @@ import {
   BufferAttribute,
   BufferGeometry,
   CanvasTexture,
+  CatmullRomCurve3,
+  CircleGeometry,
+  CylinderGeometry,
   Color,
   DirectionalLight,
   DoubleSide,
@@ -29,43 +32,61 @@ import {
   SpriteMaterial,
   SRGBColorSpace,
   Vector3,
+  Vector4,
   WebGLRenderer,
 } from 'three';
 import { Reflector } from 'three/addons/objects/Reflector.js';
-import { ball, box, cone, cyl, dome, join, mixed, part, ring, rnd } from './kit.js';
+import { ball, box, cone, cyl, dome, join, mixed, part, puff, ring, rnd } from './kit.js';
 import { plan } from './buildings.js';
+import { clay, mood, NOISE, sign } from './paint.js';
 
 const TIMES = {
   night: {
-    sky: ['#15123a', '#4b3180', '#c96f93'],
-    water: '#231d52',
-    sun: ['#b9b8ff', 1.5],
-    fill: ['#9a8cff', '#40234f', 1.25],
-    dim: '#7468a0',
+    sky: ['#120f38', '#4a3488', '#d07a9c'],
+    water: '#262260',
+    sun: ['#c3c4ff', 2.1],
+    fill: ['#8f88f0', '#6b3f63', 1.5],
+    dim: '#8a80bd',
+    pane: '#3b3568',
+    warm: '#fff0dc',
+    rim: ['#a9a0ff', 0.42],
+    stone: ['#5b4c80', '#8f7aa6'],
     stars: 1,
   },
   dusk: {
     sky: ['#33256b', '#b8567f', '#ffbd86'],
-    water: '#4c2f66',
-    sun: ['#ffb27d', 2.3],
-    fill: ['#e7a4d0', '#55305f', 1.35],
-    dim: '#93799f',
+    water: '#57356e',
+    sun: ['#ffb987', 2.7],
+    fill: ['#d9a5e0', '#6a3a62', 1.6],
+    dim: '#b093b4',
+    pane: '#5a4270',
+    warm: '#fff4e6',
+    rim: ['#ffc391', 0.6],
+    stone: ['#7a5a80', '#c79a9c'],
     stars: 0.5,
   },
   dawn: {
     sky: ['#7d8fd6', '#eeb0c8', '#ffe6c4'],
     water: '#8493c4',
-    sun: ['#ffe0bd', 2.2],
-    fill: ['#fff0f5', '#a183a8', 1.6],
-    dim: '#b9aec6',
+    sun: ['#ffe0c4', 2.5],
+    fill: ['#e6e4ff', '#a183a8', 1.8],
+    dim: '#dcd2e6',
+    pane: '#8c86ad',
+    warm: '#ffffff',
+    rim: ['#ffe6d8', 0.45],
+    stone: ['#9583a8', '#d9bfc4'],
     stars: 0,
   },
   day: {
     sky: ['#4fa5d6', '#a2d8e6', '#fff0d2'],
     water: '#4f9fb5',
-    sun: ['#fff4da', 2.6],
-    fill: ['#eafaff', '#9caa9a', 1.6],
-    dim: '#b7bccb',
+    sun: ['#fff1d2', 2.9],
+    fill: ['#dff1ff', '#9caa9a', 1.8],
+    dim: '#e4e4ee',
+    pane: '#7f97b0',
+    warm: '#ffffff',
+    rim: ['#fffbe6', 0.35],
+    stone: ['#9a8f9f', '#dccbbb'],
     stars: 0,
   },
 };
@@ -77,10 +98,8 @@ const LAND = {
   autumn: ['#b2a860', '#e08a4c', '#d4654a'],
 };
 
-const NOISE = `
-float h(vec2 p){p=fract(p*vec2(123.34,345.45));p+=dot(p,p+34.345);return fract(p.x*p.y);}
-float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
-float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<4;i++){v+=a*n(p);p=mat2(.8,.6,-.6,.8)*p*2.03+3.1;a*=.5;}return v;}`;
+const SIZE = 1.05;
+const GROUND = 1.2; // how high the first step stands over the water
 
 export function openVillage(canvas, place) {
   const gl = new WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: false });
@@ -127,7 +146,7 @@ export function openVillage(canvas, place) {
 void main(){
   float y=u.y;vec3 k=mix(c,b,smoothstep(hz-.02,hz+.24,y));k=mix(k,a,smoothstep(hz+.16,1.,y));
   vec2 q=vec2(u.x*A,y);
-  if(stars>0.){vec2 g=q*46.;vec2 i=floor(g);float r=h(i);vec2 o=vec2(h(i+7.),h(i+13.))*.7+.15;float d=length(fract(g)-o);
+  if(stars>0.){vec2 g=(q+vec2(T*.0018,0.))*46.;vec2 i=floor(g);float r=h(i);vec2 o=vec2(h(i+7.),h(i+13.))*.7+.15;float d=length(fract(g)-o);
     float tw=.6+.4*sin(T*(1.+r*2.)+r*40.);k+=vec3(1.,.95,.85)*step(.82,r)*smoothstep(.09*r,.0,d)*tw*stars*smoothstep(.5,.8,y);}
   if(milky>0.){float m=(q.x-A*.5)*.8+(y-.8)*1.1;float f=fbm(q*5.+2.);k+=vec3(.75,.6,1.)*smoothstep(.22,0.,abs(m+f*.16-.08))*f*.75*smoothstep(.45,.75,y)*milky;}
   if(pearl>0.){vec2 p=vec2(q.x*1.6+T*.012,y*5.-q.x*.7)+pearl*7.3;vec2 w=vec2(fbm(p+T*.01),fbm(p+vec2(5.2,1.3)));float f=fbm(p*vec2(.7,1.2)+w*1.4);
@@ -183,13 +202,28 @@ void main(){
     vertexShader:
       'varying vec2 u;varying vec3 w;void main(){u=uv;vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',
     fragmentShader: `uniform float T;uniform vec3 c;varying vec2 u;varying vec3 w;${NOISE}
-void main(){float s=w.y*1.2-w.z*.8;float a=n(vec2(u.x*7.,s*1.6+T*2.2)),b=n(vec2(u.x*15.,s*3.+T*3.4));
- float edge=smoothstep(0.,.14,u.x)*smoothstep(1.,.86,u.x);vec3 k=mix(c,vec3(.93,.98,1.),smoothstep(.45,.85,a*.6+b*.5)*.8);k=mix(vec3(.8,.93,.98),k,edge);
+void main(){float s=-u.y;float a=n(vec2(u.x*13.,s*.6+T*1.5)),b=n(vec2(u.x*28.,s+T*2.1));
+ float edge=smoothstep(0.,.16,u.x)*smoothstep(1.,.84,u.x);vec3 k=mix(c,mix(c,vec3(1.),.72),smoothstep(.3,.95,a*.65+b*.45));k=mix(mix(c,vec3(1.),.8),k,edge);
  gl_FragColor=vec4(k,1.);
  #include <colorspace_fragment>
 }`,
   });
-  const solid = new MeshLambertMaterial({ vertexColors: true, flatShading: true });
+  // still water, with rings where the fall lands
+  const pond = new ShaderMaterial({
+    uniforms: flow.uniforms,
+    vertexShader:
+      'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader: `uniform float T;uniform vec3 c;varying vec2 u;${NOISE}
+void main(){vec2 p=(u-vec2(.5,.86))*vec2(1.,.9);float d=length(p),r=length(u-.5)*2.;
+ float rings=smoothstep(.55,1.,sin(d*34.-T*3.2+n(u*7.)*1.5))*smoothstep(.75,.1,d);
+ float foam=smoothstep(.34,.08,d+n(u*11.+T)*.16)+smoothstep(.84,1.,r)*.45;
+ gl_FragColor=vec4(mix(mix(c*.86,c,u.y),vec3(1.),clamp(rings*.35+foam*.7,0.,.85)),1.);
+ #include <colorspace_fragment>
+}`,
+  });
+  const solid = clay(),
+    outdoors = clay({ snow: true }),
+    rock = clay({ land: true });
   const world = new Group();
   scene.add(world);
   let S = null, // the day as described by the page
@@ -210,6 +244,9 @@ void main(){float s=w.y*1.2-w.z*.8;float a=n(vec2(u.x*7.,s*1.6+T*2.2)),b=n(vec2(
     yawTo = 0,
     age = null,
     box3 = { w: 9.6, h: 15, y: 6 };
+  const boards = [],
+    posts = [sign(2.4), sign(2.4)];
+  posts.forEach((b) => (b.group.userData.keep = true));
 
   // ---- water
   function lake(P) {
@@ -232,26 +269,80 @@ void main(){float s=w.y*1.2-w.z*.8;float a=n(vec2(u.x*7.,s*1.6+T*2.2)),b=n(vec2(
           deep: { value: new Color(P.water) },
           haze: { value: new Color(P.sky[2]) },
           shine: { value: new Color(mixed(P.sky[2], '#ffffff', 0.35)) },
+          glint: { value: new Color(P.stars ? '#ffe2b0' : '#ffffff') },
+          moon: { value: 0.7 },
+          shore: { value: new Vector4(0, 0, 1, 1) },
         },
         vertexShader:
           'uniform mat4 textureMatrix;varying vec4 r;varying vec3 w;void main(){r=textureMatrix*vec4(position,1.);vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',
-        fragmentShader: `uniform sampler2D tDiffuse;uniform vec3 deep,haze,shine;uniform float T;varying vec4 r;varying vec3 w;${NOISE}
+        fragmentShader: `uniform sampler2D tDiffuse;uniform vec3 deep,haze,shine,glint;uniform vec4 shore;uniform float T,moon;varying vec4 r;varying vec3 w;${NOISE}
 void main(){
   vec2 p=w.xz;float a=n(p*vec2(.9,2.6)+vec2(T*.25,T*.35)),b=n(p*vec2(2.1,6.)-vec2(T*.3,T*.2));
   vec4 q=r;q.x+=(a-.5)*.55+(b-.5)*.22;q.y+=(a-.5)*.7+(b-.5)*.3;
   vec3 m=texture2DProj(tDiffuse,q).rgb;
   float far=smoothstep(-4.,-42.,w.z);
-  vec3 k=mix(deep,m,.62);
-  k+=shine*smoothstep(.72,.95,a*.55+b*.55)*.34*(1.-far);
+  vec3 k=mix(deep,m,.66);
+  k+=shine*smoothstep(.66,.98,a*.55+b*.55)*.2*(1.-far);
+  float path=1.-smoothstep(.0,.11,abs(r.x/r.w-moon+(a-.5)*.05));
+  k+=glint*path*smoothstep(.5,.8,n(p*vec2(1.3,7.)+vec2(0.,T*.5)))*.5*smoothstep(2.,-14.,w.z);
+  float d=(length((p-shore.xy)/shore.zw)-1.)*shore.w+(a-.5)*.35;
+  float foam=smoothstep(.1,0.,abs(d-.3-.08*sin(T*.7)))+.5*smoothstep(.07,0.,abs(d-.75-.12*sin(T*.6+1.)));
+  k=mix(k,mix(shine,vec3(1.),.4),clamp(foam,0.,1.)*.42);
   k=mix(k,haze,far);
   gl_FragColor=vec4(k,1.);
   #include <colorspace_fragment>
 }`,
       },
     });
+    // the boards stay out of the reflection, where their writing would be backwards
+    const reflect = water.onBeforeRender;
+    water.onBeforeRender = (...a) => {
+      const signs = [...boards, ...posts].map((b) => b.group);
+      signs.forEach((g) => (g.visible = false));
+      reflect.apply(water, a);
+      signs.forEach((g) => (g.visible = true));
+    };
     water.rotation.x = -Math.PI / 2;
+
     water.position.set(0, 0, -20);
     world.add(water);
+  }
+
+  // a strip of water through [height, depth, width] points, smoothed
+  function ribbon(x, way) {
+    const path = new CatmullRomCurve3(
+        way.map(([y, z]) => new Vector3(0, y, z)),
+        false,
+        'centripetal',
+      ),
+      N = way.length * 8,
+      v = [],
+      uv = [],
+      index = [];
+    for (let i = 0; i <= N; i++) {
+      const at = (i / N) * (way.length - 1),
+        k = Math.min(way.length - 2, Math.floor(at)),
+        w = way[k][2] + (way[k + 1][2] - way[k][2]) * (at - k),
+        p = path.getPoint(i / N);
+      for (const [side, up] of [
+        [-0.5, 0],
+        [0, 0.035],
+        [0.5, 0],
+      ]) {
+        v.push(x + side * w, p.y + up, p.z + up);
+        uv.push(side + 0.5, p.z * 0.8 - p.y);
+      }
+      if (i < N)
+        for (const o of [0, 1]) {
+          const a = i * 3 + o;
+          index.push(a, a + 3, a + 1, a + 1, a + 3, a + 4);
+        }
+    }
+    const g = new BufferGeometry();
+    g.setAttribute('position', new BufferAttribute(new Float32Array(v), 3));
+    g.setAttribute('uv', new BufferAttribute(new Float32Array(uv), 2));
+    g.setIndex(index);
+    return g;
   }
 
   // ---- land: a hill cut into steps, with a stair up the middle
@@ -259,7 +350,7 @@ void main(){
     const out = [],
       cols = wide ? 4 : 2,
       rows = Math.max(1, Math.ceil(n / cols)),
-      up = wide ? 3 : 2.82,
+      up = 3,
       back = wide ? 2.9 : 2.5;
     for (let i = 0; i < n; i++) {
       const row = Math.floor(i / cols),
@@ -270,149 +361,133 @@ void main(){
           (col - (inRow - 1) / 2) * gap + (wide ? (row % 2 ? 0.7 : -0.7) : row % 2 ? 0.35 : -0.35);
       out.push([
         inRow === 1 && !wide ? 1.6 * (row % 2 ? 1 : -1) : x,
-        0.7 + row * up,
+        GROUND + row * up,
         3.6 - row * back,
         row,
       ]);
     }
     return { out, rows, up, back };
   }
-  const oval = (rx, rz, y0, y1, top, side, seed) => {
-    const N = 40,
-      g = cyl(1, 1.05, 1, N);
-    const pos = g.attributes.position;
-    for (let i = 0; i < pos.count; i++) {
-      const x = pos.getX(i),
-        z = pos.getZ(i),
-        r = Math.hypot(x, z);
-      if (r < 0.01) continue;
-      const a = Math.round((Math.atan2(z, x) / (Math.PI * 2)) * N),
-        k = 1 + (rnd(((a + N) % N) + seed * 50) - 0.5) * 0.07 + Math.sin(a * 0.9 + seed) * 0.02;
-      pos.setX(i, x * k);
-      pos.setZ(i, z * k);
-    }
-    const out = part(g, '#fff', [0, (y0 + y1) / 2, 0], [0, 0, 0], [rx, y1 - y0, rz]),
-      nor = out.attributes.normal,
-      p = out.attributes.position,
-      col = out.attributes.color,
-      c = new Color();
+  // one step of the hill: uneven like rock, with a level top
+  const oval = (rx, rz, y0, y1, seed, rough = 1) => {
+    const g = new CylinderGeometry(1, 1.04, 1, 84, 9),
+      p = g.attributes.position,
+      c = new Float32Array(p.count * 3);
+    g.deleteAttribute('uv');
     for (let i = 0; i < p.count; i++) {
-      const flat = nor.getY(i) > 0.6,
-        t = (p.getY(i) - y0) / (y1 - y0);
-      c.set(flat ? top : mixed(side[0], side[1], t));
-      const j = 0.94 + rnd(Math.floor(i / 3) + seed * 9) * 0.12;
-      col.setXYZ(i, c.r * j, c.g * j, c.b * j);
+      const x = p.getX(i),
+        z = p.getZ(i),
+        t = p.getY(i) + 0.5,
+        far = Math.min(1, Math.hypot(x, z)),
+        a = Math.atan2(z, x),
+        wave = Math.sin(a * 5 + seed * 2) * 0.012 + Math.sin(a * 11 + seed) * 0.009,
+        ledge =
+          (Math.sin(t * 15 + Math.sin(a * 6 + seed) * 1.6) * 0.012 +
+            Math.sin(a * 23 + t * 9 + seed) * 0.009) *
+          rough *
+          Math.min(1, (1 - t) * 6),
+        k = 1 + (wave + ledge) * far;
+      p.setXYZ(i, x * k * rx, y0 + t * (y1 - y0), z * k * rz);
+      c[i * 3] = y1 / 20;
     }
-    return out;
+    g.setAttribute('color', new BufferAttribute(c, 3));
+    g.computeVertexNormals();
+    return g;
   };
   const tree = (x, y, z, s, kind, tones, i) => {
-    const c = mixed(tones[i % 2 ? 1 : 2], tones[0], rnd(i + 3) * 0.35);
-    return kind
-      ? [
-          part(cyl(0.05, 0.08, 0.5, 6), '#7a5058', [x, y + 0.22 * s, z], [0, 0, 0], s),
-          part(ball(0.42, 1), c, [x, y + 0.75 * s, z], [i, i * 2, 0], [s, s * 0.92, s]),
+    const c = mixed(tones[i % 2 ? 1 : 2], tones[0], rnd(i + 3) * 0.35),
+      low = mixed(c, '#4a2f6d', 0.38),
+      high = mixed(c, '#ffffff', 0.2);
+    if (!kind)
+      return [
+        part(cyl(0.05, 0.08, 0.5, 7), '#7a5058', [x, y + 0.2 * s, z], [0, 0, 0], s),
+        ...[0, 1, 2, 3].map((j) =>
           part(
-            ball(0.28, 1),
-            mixed(c, '#ffffff', 0.12),
-            [x + 0.26 * s, y + 0.95 * s, z + 0.1 * s],
-            [i, 0, 1],
+            cone(0.47 - j * 0.1, 0.56, 14),
+            [
+              mixed('#2c5a66', tones[0], 0.1 + j * 0.06),
+              mixed('#5b9a8b', tones[0], 0.25 + j * 0.1),
+            ],
+            [x, y + (0.46 + j * 0.27) * s, z],
+            [0, j + i, 0],
             s,
           ),
-          part(
-            ball(0.24, 1),
-            mixed(c, '#4a2f6d', 0.12),
-            [x - 0.28 * s, y + 0.62 * s, z + 0.12 * s],
-            [0, i, 1],
-            s,
-          ),
-        ]
-      : [
-          part(cyl(0.05, 0.07, 0.4, 6), '#7a5058', [x, y + 0.18 * s, z], [0, 0, 0], s),
-          ...[0, 1, 2].map((j) =>
-            part(
-              cone(0.46 - j * 0.11, 0.62, 8),
-              mixed('#3f7f78', tones[0], 0.18 + j * 0.16),
-              [x, y + (0.5 + j * 0.34) * s, z],
-              [0, j + i, 0],
-              s,
-            ),
-          ),
-        ];
+        ),
+      ];
+    return [
+      part(cyl(0.05, 0.09, 0.6, 7), '#7a5058', [x, y + 0.25 * s, z], [0, 0, 0], s),
+      ...[
+        [0, 0.78, 0, 0.4],
+        [0.27, 0.68, 0.08, 0.27],
+        [-0.28, 0.66, 0.06, 0.28],
+        [0.08, 1.06, 0.02, 0.28],
+        [-0.02, 0.64, 0.26, 0.26],
+      ].map(([a, b, d, q], j) =>
+        part(puff(q, i + j), [low, high], [x + a * s, y + b * s, z + d * s], [0, i + j, 0], s),
+      ),
+    ];
   };
   function build() {
     for (const o of [...world.children]) {
       if (o === water) continue;
       world.remove(o);
-      o.traverse((q) => q.geometry?.dispose());
+      if (!o.userData.keep) o.traverse((q) => q.geometry?.dispose());
     }
     const P = TIMES[S.sky],
       tones = LAND[S.season],
       { out, rows, up, back } = slots(S.homes.length || 1),
       halfW = wide ? 9.4 : 5.1,
-      side = ['#5d3f73', '#c78f9a'],
       grass = tones[0],
-      land = [],
+      hill = [], // rock and grass
+      land = [], // everything standing on it
+      edge = (x, rx, rz, front) => front - rz + rz * Math.sqrt(Math.max(0, 1 - (x / rx) ** 2)),
       streamX = wide ? 0.25 : 0.62;
     spinners = [];
     puffs = [];
     homes = [];
     // terraces, each one standing behind and above the last
     for (let r = rows - 1; r >= 0; r--) {
-      const y = 0.7 + r * up,
+      const y = GROUND + r * up,
         front = 3.6 - r * back + 1.55,
         rx = halfW * (1 - r * (wide ? 0.12 : 0.05)),
         rz = 5.6 - r * 0.5;
-      const g = oval(rx, rz, -1.2, y, grass, side, r + 1);
+      const g = oval(rx, rz, r ? y - up - 0.4 : -1.2, y, r + 1);
       g.translate(0, 0, front - rz);
-      const lip = oval(
-        rx * 1.018,
-        rz * 1.022,
-        y - 0.2,
-        y + 0.015,
-        grass,
-        [mixed(grass, '#2f5f6b', 0.5), mixed(grass, '#2f5f6b', 0.25)],
-        r + 1,
-      );
+      const lip = oval(rx * 1.02, rz * 1.025, y - 0.09, y + 0.02, r + 1, 0);
       lip.translate(0, 0, front - rz);
-      land.push(g, lip);
-      // moss and flowers hanging over the edge
-      for (let i = 0; i < (wide ? 40 : 26); i++) {
+      hill.push(g, lip);
+      // ivy, shrubs and flowers hanging over the edge
+      for (let i = 0; i < (wide ? 34 : 22); i++) {
         const x = (rnd(i * 3.1 + r) * 2 - 1) * rx * 0.96;
-        if (Math.abs(x - streamX) < 0.5) continue;
-        const z = front - rz + rz * Math.sqrt(1 - (x / rx) ** 2),
+        if (Math.abs(x - streamX) < 0.55) continue;
+        const z = edge(x, rx, rz, front),
           hang = rnd(i + r * 7) ** 2,
-          c = i % 6 === 0 ? tones[1] : mixed(grass, '#2f6b6b', 0.15 + hang * 0.5);
+          flower = i % 5 === 0,
+          c = flower ? tones[1] : mixed(grass, '#2f6b6b', 0.2 + hang * 0.45),
+          q = 0.09 + rnd(i * 5) * 0.12;
         land.push(
           part(
-            ball(0.1 + rnd(i * 5) * 0.14, 1),
-            c,
-            [x, y - 0.08 - hang * 0.75, z + 0.1],
-            [i, i, 0],
-            [1, 1.15, 0.7],
+            puff(q, i),
+            [mixed(c, '#3a2a63', 0.35), mixed(c, '#ffffff', 0.12)],
+            [x, y - 0.03 - hang * 0.34, z + 0.03],
+            [0, i, 0],
+            [1.15, 1, 0.8],
           ),
         );
       }
     }
-    const peak = oval(
-      halfW * 0.7,
-      3,
-      -1,
-      0.7 + rows * up - 1.75,
-      mixed(grass, '#ffffff', 0.12),
-      side,
-      9,
-    );
+    const peak = oval(halfW * 0.7, 3, 0, GROUND + rows * up - 1.75, 9);
     peak.translate(0.4, 0, 3.6 - rows * back - 1.2);
-    land.push(peak);
+    hill.push(peak);
     // stairs and lamps
     const lamps = [];
     for (let r = 0; r < rows - 1; r++) {
-      const y = 0.7 + r * up,
+      const y = GROUND + r * up,
         z = 3.6 - (r + 1) * back + 1.5,
         sx = wide ? -0.95 : -0.42;
       for (let i = 0; i < 9; i++)
         land.push(
-          part(box(0.85, up / 9, 0.24), i % 2 ? '#f0d9cf' : '#e3c6c6', [
+          part(box(0.85, up / 9, 0.24), mixed('#d8bfc4', '#f3e2d6', rnd(i + r)), [
             sx,
             y + (i + 0.5) * (up / 9),
             z + 1 - i * 0.12,
@@ -421,32 +496,87 @@ void main(){
       lamps.push([sx - 0.62, y, z + 1.15], [sx - 0.62, y + up, z - 0.35]);
     }
     for (const [x, y, z] of lamps) {
-      land.push(part(cyl(0.025, 0.035, 0.62, 5), '#4a2f4d', [x, y + 0.31, z]));
+      land.push(part(cyl(0.025, 0.035, 0.62, 9), '#4a2f4d', [x, y + 0.31, z]));
       const l = new Mesh(ball(0.085, 1), new MeshBasicMaterial({ color: '#ffdf9e' }));
       l.position.set(x, y + 0.68, z);
-      const g = glow('#ffb45e', 1.1, 0.5 + P.stars * 0.4);
+      const g = glow('#ffb45e', 1.15, 0.28 + P.stars * 0.5);
       g.position.copy(l.position);
       world.add(l, g);
     }
-    // a stream that falls from step to step
+    // A spring under the trees fills a pool on every step and spills down to the lake.
+    // It is one ribbon of water that follows the shape of the land, with stones along its banks.
+    const crest = GROUND + rows * up - 1.75,
+      crestZ = 3.6 - rows * back + 1.8,
+      way = [
+        [crest + 0.03, crestZ - 0.9, 0.3],
+        [crest + 0.03, crestZ - 0.35, 0.36],
+      ],
+      spill = (y, z, low, w) =>
+        way.push(
+          [y + 0.04, z - 0.1, w * 0.9],
+          [y + 0.03, z + 0.12, w * 0.9],
+          [y - 0.05, z + 0.22, w * 0.92],
+          [y - 0.22, z + 0.27, w],
+          [(y + low) / 2, z + 0.35, w],
+          [low + 0.16, z + 0.43, w * 1.1],
+          [low + 0.03, z + 0.52, w * 1.25],
+        );
+    const stone = (x, y, z, q, i) =>
+        land.push(
+          part(
+            puff(q, i * 1.7),
+            [mixed(P.stone[0], '#2a2050', 0.15), mixed(P.stone[1], '#ffffff', 0.1 + rnd(i) * 0.15)],
+            [x, y, z],
+            [i, i * 2, 0],
+            [1.15, 0.8, 1],
+          ),
+        ),
+      banks = (y, from, to, w, seed) => {
+        for (let z = from, i = 0; z <= to; z += 0.21, i++)
+          for (const sd of [-1, 1])
+            stone(
+              streamX + sd * (w + 0.09 + rnd(seed + i * 3 + sd) * 0.05),
+              y + 0.02,
+              z,
+              0.1 + rnd(seed + i + sd * 5) * 0.06,
+              seed + i + sd,
+            );
+      };
+    spill(crest, crestZ, GROUND + (rows - 1) * up, 0.36);
+    banks(crest, crestZ - 1, crestZ + 0.05, 0.2, 90);
+    stone(streamX, crest + 0.05, crestZ - 1.1, 0.24, 77);
     for (let r = rows - 1; r >= 0; r--) {
-      const y = 0.7 + r * up,
-        z = 3.6 - r * back + 1.55,
-        drop = r ? up : 0.75,
-        first = r === rows - 1;
-      const run = new Mesh(new PlaneGeometry(0.62, first ? 1.5 : back + 0.1), flow);
-      run.rotation.x = -Math.PI / 2;
-      run.position.set(streamX, y + 0.03, z - (first ? 0.7 : back / 2 - 0.03));
-      const fall = new Mesh(new PlaneGeometry(0.62, drop), flow);
-      fall.position.set(streamX, y + 0.03 - drop / 2, z + 0.1);
-      const mist = glow('#dff4ff', 1.5, 0.32);
-      mist.position.set(streamX, y - drop + 0.2, z + 0.4);
-      world.add(run, fall, mist);
+      const y = GROUND + r * up,
+        z = 5.15 - r * back,
+        poolZ = (r === rows - 1 ? crestZ : 5.15 - (r + 1) * back) + 0.68;
+      way.push([y + 0.04, poolZ + 0.4, 0.5]);
+      const pool = new Mesh(new CircleGeometry(1, 30), pond);
+      pool.rotation.x = -Math.PI / 2;
+      pool.scale.set(0.55, 0.42, 1);
+      pool.position.set(streamX, y + 0.035, poolZ);
+      world.add(pool);
+      for (let i = 0; i < 11; i++) {
+        const a = (i / 11) * Math.PI * 2 + 0.2;
+        if (Math.abs(Math.sin(a)) > 0.86) continue; // where the water comes in and goes out
+        stone(
+          streamX + Math.cos(a) * 0.62,
+          y + 0.02,
+          poolZ + Math.sin(a) * 0.49,
+          0.1 + rnd(i + r * 5) * 0.07,
+          i + r * 13,
+        );
+      }
+      banks(y, poolZ + 0.55, z + 0.12, 0.27, r * 31);
+      spill(y, z, r ? y - up : -0.05, 0.56);
+      const mist = glow('#dff4ff', 1.4, 0.2);
+      mist.position.set(streamX, (r ? y - up : 0) + 0.2, z + 0.75);
+      world.add(mist);
     }
+    world.add(new Mesh(ribbon(streamX, way), flow));
     // trees along the edges, clear of the buildings
     let k = 0;
     for (let r = 0; r < rows; r++) {
-      const y = 0.7 + r * up,
+      const y = GROUND + r * up,
         z = 3.6 - r * back,
         rx = halfW * (1 - r * (wide ? 0.12 : 0.05));
       const at = wide
@@ -469,10 +599,10 @@ void main(){
       for (let i = 0; i < 7; i++) {
         const x = (rnd(k * 3 + i) - 0.5) * 2 * (rx - 1);
         land.push(
-          part(ball(0.06 + rnd(i + k) * 0.05), ['#fff0dc', tones[1], '#f7c873'][i % 3], [
+          part(ball(0.05 + rnd(i + k) * 0.05, 1), ['#fff0dc', tones[1], '#f7c873'][i % 3], [
             x,
             y + 0.05,
-            z + 1.15 + rnd(i * 7 + k) * 0.25,
+            z + 0.95 + rnd(i * 7 + k) * 0.2,
           ]),
         );
       }
@@ -481,7 +611,7 @@ void main(){
       land.push(
         ...tree(
           (i - 2.5) * (wide ? 1.9 : 1),
-          0.7 + rows * up - 1.8,
+          GROUND + rows * up - 1.8,
           3.6 - rows * back - 0.4 - rnd(i) * 0.8,
           0.75 + rnd(i + 2) * 0.35,
           i % 2,
@@ -492,10 +622,11 @@ void main(){
     // rocks at the waterline
     for (let i = 0; i < 12; i++) {
       const a = Math.PI * (0.06 + (i / 11) * 0.88);
+      if (Math.abs(Math.cos(a) * (halfW + 0.25) - streamX) < 0.85) continue;
       land.push(
         part(
-          ball(0.28 + rnd(i) * 0.3, 0),
-          mixed('#8d6a8f', '#c79aa5', rnd(i + 4)),
+          puff(0.28 + rnd(i) * 0.3, i * 3),
+          [mixed(P.stone[0], '#2a2050', 0.3), mixed(P.stone[1], '#ffffff', rnd(i + 4) * 0.2)],
           [Math.cos(a) * (halfW + 0.25), 0.02, 3.6 + 1.55 - 5.6 + Math.sin(a) * 5.9],
           [i, i * 2, 0],
         ),
@@ -512,9 +643,9 @@ void main(){
     for (const x of [-0.44, 0.44])
       for (const z of [0.3, 1.5])
         land.push(part(cyl(0.05, 0.05, 0.8, 6), '#6b4358', [jx + x, 0.15, sz + z]));
-    const isle = oval(1.5, 0.95, -0.8, 0.3, '#f0cfa8', ['#7a567c', '#d8a596'], 12);
+    const isle = oval(1.5, 0.95, -0.8, 0.3, 12);
     isle.translate(fx, 0, sz + 0.75);
-    land.push(isle);
+    hill.push(isle);
     for (let i = 0; i < 7; i++)
       land.push(
         part(ball(0.09, 0), '#7d6378', [
@@ -527,9 +658,14 @@ void main(){
       part(cyl(0.04, 0.04, 0.42, 5), '#7a4a3e', [fx - 0.45, 0.4, sz + 0.75], [1.2, 0.3, 0]),
       part(cyl(0.04, 0.04, 0.42, 5), '#7a4a3e', [fx - 0.45, 0.4, sz + 0.75], [1.2, 1.7, 0]),
     );
-    const ground = new Mesh(join(land), solid);
-    ground.castShadow = ground.receiveShadow = true;
-    world.add(ground);
+    for (const [parts, skin] of [
+      [hill, rock],
+      [land, outdoors],
+    ]) {
+      const m = new Mesh(join(parts), skin);
+      m.castShadow = m.receiveShadow = true;
+      world.add(m);
+    }
 
     boat = new Group();
     boat.add(
@@ -555,7 +691,7 @@ void main(){
         solid,
       ),
     );
-    boat.position.set(jx + (wide ? 1.4 : 1.35), 0.05, sz + 1.5);
+    boat.position.set(jx + (wide ? 1.6 : 1.95), 0.05, sz + 1.6);
     boat.rotation.y = 0.9;
     world.add(boat);
 
@@ -593,10 +729,10 @@ void main(){
       const [x, y, z] = out[i],
         p = plan(h.kind, h.hue),
         g = new Group(),
-        body = new MeshLambertMaterial({ vertexColors: true, flatShading: true }),
+        body = clay({ snow: true }),
         win = new MeshBasicMaterial({ vertexColors: true });
       g.position.set(x, y, z);
-      g.scale.setScalar(wide ? 1.12 : 1.08);
+      g.scale.setScalar(SIZE);
       const m = new Mesh(p.body, body);
       m.castShadow = m.receiveShadow = true;
       g.add(m);
@@ -669,9 +805,43 @@ void main(){
         );
       });
       if (grown.length) g.add(new Mesh(join(grown), solid));
-      const lampG = glow(mixed(h.hue, '#ffb45e', 0.6), 4.6, 0);
+      const lampG = glow(mixed(h.hue, '#ffb45e', 0.6), 4.4, 0);
       lampG.position.set(0, 0.9, 0.9);
-      g.add(lampG);
+      const pool = new Mesh(
+        new PlaneGeometry(3.6, 2.5),
+        new MeshBasicMaterial({
+          map: soft,
+          color: '#ffb868',
+          transparent: true,
+          opacity: 0,
+          depthWrite: false,
+          blending: AdditiveBlending,
+        }),
+      );
+      pool.rotation.x = -Math.PI / 2;
+      pool.position.set(0, 0.045, 0.75);
+      g.add(lampG, pool);
+      // its name, on a board hung from the edge of the step
+      const board = boards[i] || (boards[i] = sign(wide ? 3.3 : 3.05)),
+        r = out[i][3],
+        rx = halfW * (1 - r * (wide ? 0.12 : 0.05));
+      board.hang = () => {
+        // clear of the waterfall, and in front of the grass all along its width
+        const half = board.size[0] / 2,
+          bx = x > streamX ? Math.max(x, streamX + 0.4 + half) : Math.min(x, streamX - 0.36 - half),
+          side = wide ? 9.6 : 4.72, // the edge of the picture
+          sx = Math.max(half - side, Math.min(side - half, bx)),
+          inner = Math.max(0, Math.abs(sx) - half);
+        board.group.position.set(
+          sx,
+          y - 0.13,
+
+          edge(inner, rx, 5.6 - r * 0.5, 3.6 - r * back + 1.55) + 0.34,
+        );
+      };
+      board.group.rotation.x = -0.1;
+      board.group.userData.keep = true;
+      world.add(board.group);
       world.add(g);
       homes.push({
         g,
@@ -680,6 +850,8 @@ void main(){
         level,
         tank: p.tank,
         light: lampG,
+        pool,
+        board,
         v: h.on ? 1 : 0,
         hop: 0,
         fillAt: h.full || 0,
@@ -688,12 +860,17 @@ void main(){
       });
     });
     spots = {
-      boat: { o: boat, up: 1.5, r: 0.8 },
-      cat: { o: cat, up: 0.7, r: 0.7 },
+      boat: { o: boat, up: 1.5, r: 0.8, board: posts[0], at: [jx - 0.1, 0.72, sz + 1.75] },
+      cat: { o: cat, up: 0.7, r: 0.7, board: posts[1], at: [fx + 0.1, 0.2, sz + 1.85] },
     };
+    for (const id in spots) {
+      spots[id].board.group.position.set(...spots[id].at);
+      world.add(spots[id].board.group);
+    }
     box3 = wide
-      ? { w: 20.5, h: rows * up + 5.6, y: (rows * up + 1.9) / 2 }
-      : { w: 10.4, h: rows * up + 7.2, y: (rows * up + 1.5) / 2 };
+      ? { w: 20.5, h: rows * up + 6.1, y: (rows * up + 2.5) / 2 }
+      : { w: 10.5, h: rows * up + 7.2, y: (rows * up + 2.3) / 2 };
+    water.material.uniforms.shore.value.set(0, 5.15 - 5.6, halfW * 1.05, 5.6 * 1.05);
     far(P);
     extras(P);
   }
@@ -702,8 +879,9 @@ void main(){
   function far(P) {
     const N = 60;
     for (const [z, amp, y, t, seed] of [
-      [-60, 8.5, 0, 0.28, 1],
-      [-44, 5.5, -0.6, 0.55, 5],
+      [-60, 9, 0, 0.16, 1],
+      [-52, 6.6, -0.4, 0.34, 3],
+      [-44, 4.4, -0.8, 0.56, 5],
     ]) {
       const v = [];
       const at = (i) => {
@@ -730,6 +908,28 @@ void main(){
       m.position.z = z;
       world.add(m);
     }
+    // low mist on the water, and a few lights on the far shore
+    for (let i = 0; i < 6; i++) {
+      const m = new Sprite(
+        new SpriteMaterial({
+          map: soft,
+          color: mixed(P.sky[2], '#ffffff', 0.25),
+          transparent: true,
+          opacity: 0.34,
+          depthWrite: false,
+          fog: false,
+        }),
+      );
+      m.scale.set(34, 4.6, 1);
+      m.position.set((i - 2.5) * 13, 0.8 + rnd(i) * 1.4, -41 + i);
+      world.add(m);
+    }
+    if (P.stars)
+      for (let i = 0; i < 14; i++) {
+        const q = glow('#ffd08a', 0.35 + rnd(i) * 0.35, 0.7);
+        q.position.set((rnd(i * 3) - 0.5) * 60, 0.35 + rnd(i * 7) * 1.1, -39);
+        world.add(q);
+      }
   }
   let falling = null,
     flies = null,
@@ -816,36 +1016,81 @@ void main(){
         world.add(l);
         streaks.push(l);
       }
-    // a creature in the stars
-    if (P.stars && S.creature && S.event !== 'saturn' && S.event !== 'comet') {
-      const v = [];
-      for (const [x, y] of [...S.creature, S.creature[0]])
-        v.push((x - 100) / 48, (100 - y) / 48, 0);
-      const g = new BufferGeometry();
-      g.setAttribute('position', new BufferAttribute(new Float32Array(v), 3));
-      const c = new Group();
-      c.add(
-        new Line(
-          g,
-          new LineBasicMaterial({ color: '#ffe9c8', transparent: true, opacity: 0.4, fog: false }),
-        ),
-        new Points(
-          g,
-          new PointsMaterial({
-            size: 0.5,
-            map: soft,
-            color: '#fff3d8',
-            transparent: true,
-            depthWrite: false,
-            fog: false,
-          }),
-        ),
-      );
-      c.position.set(wide ? -12 : -5.2, box3.y + box3.h * (wide ? 0.32 : 0.2), -16);
-      world.add(c);
-    }
+    drawn();
     const n = S.event === 'lanterns' ? 26 : 5;
     for (let i = 0; i < n; i++) lanterns.push(lantern(i / n, false));
+  }
+  // Constellations live in the sky picture, not the village, so they stay clear of the hill.
+  const zodiac = new Group();
+  backScene.add(zodiac);
+  const chalk = new LineBasicMaterial({
+      color: '#ffeccb',
+      transparent: true,
+      opacity: 0.42,
+      depthTest: false,
+      fog: false,
+    }),
+    pin = new PointsMaterial({
+      size: 9,
+      sizeAttenuation: false,
+      map: soft,
+      color: '#fff6df',
+      transparent: true,
+      depthTest: false,
+      depthWrite: false,
+      fog: false,
+    });
+  // [across, up, size, tilt], each a share of the sky
+  const places = () => ({
+    tall: [
+      [0.1, 0.7, 0.046, -0.25],
+      [S.moon[0] < 0.66 ? 0.77 : 0.49, 0.862, 0.036, 0.2],
+    ],
+    wide: [
+      [0.45, 0.885, 0.075, -0.12],
+      [0.17, 0.765, 0.06, 0.25],
+      [S.moon[0] > 0.7 ? 0.6 : 0.8, 0.925, 0.055, -0.2],
+    ],
+  });
+  function drawn() {
+    zodiac.traverse((q) => q.geometry?.dispose());
+    zodiac.clear();
+    if (!TIMES[S.sky].stars) return;
+    const spare = S.event === 'saturn' || S.event === 'comet'; // these sit on the left
+    places()[wide ? 'wide' : 'tall'].forEach((at, i) => {
+      const shape = S.creatures?.[i];
+      if (!shape || (spare && at[0] < 0.3)) return;
+      const v = [],
+        xs = shape.map((q) => q[0]),
+        ys = shape.map((q) => q[1]),
+        mx = (Math.max(...xs) + Math.min(...xs)) / 2,
+        my = (Math.max(...ys) + Math.min(...ys)) / 2,
+        big = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) / 2;
+      for (const [x, y] of [...shape, shape[0]]) v.push((x - mx) / big, (my - y) / big, 0);
+      const g = new BufferGeometry();
+      g.setAttribute('position', new BufferAttribute(new Float32Array(v), 3));
+      const inner = new Group(),
+        c = new Group();
+      inner.add(new Line(g, chalk), new Points(g, pin));
+      c.add(inner);
+      c.userData = { at, i };
+      zodiac.add(c);
+    });
+  }
+  function wander(t, a) {
+    for (const c of zodiac.children) {
+      const { at, i } = c.userData,
+        [x, y, k, tilt] = at,
+        size = k * (wide ? 1.5 : 1.7);
+      c.position.set(
+        x * 2 - 1 + Math.sin(t * 0.045 + i * 2.1) * (wide ? 0.05 : 0.03),
+        y * 2 - 1 + Math.cos(t * 0.036 + i * 1.7) * 0.022,
+        -0.5,
+      );
+      c.scale.set(size / Math.max(a, 0.62), size * (a < 0.62 ? a / 0.62 : 1), 1);
+      c.children[0].rotation.z = tilt + Math.sin(t * 0.03 + i) * 0.16;
+    }
+    pin.size = (wide ? 9 : 6.5) * gl.getPixelRatio();
   }
   const halfOf = () => (wide ? 9 : 5);
   const lampShape = join([
@@ -880,7 +1125,7 @@ void main(){
   function frameUp(w = W, h = H, camera = cam) {
     const a = w / h,
       tan = Math.tan((camera.fov * Math.PI) / 360),
-      pad = ((S.pad || 0) * h) / H, // room at the bottom for the row of moons
+      pad = (((S.pad || 0) + (wide ? 24 : 0)) * h) / H, // room at the bottom for the row of moons
       d = Math.max((box3.h * h) / (h - pad) / (2 * tan), box3.w / (2 * tan * a)),
       pitch = 0.17;
     camera.aspect = a;
@@ -906,22 +1151,28 @@ void main(){
   let placed = '';
   function tell() {
     const s = [];
-    homes.forEach((h, i) => {
-      const [x, y, z] = h.base,
-        k = h.g.scale.x,
-        a = spot(x, y - 0.12, z + 1.4),
-        b = spot(x, y + h.top * k, z),
-        c = spot(x + 1.05 * k, y, z),
-        l = spot(x, y, z);
-      s.push([S.homes[i].id, a[0], a[1], (c[0] - l[0]) * 2, a[1] - b[1]]);
-    });
+    const px = (o, w) => spot(o.x + w / 2, o.y, o.z)[0] - spot(o.x - w / 2, o.y, o.z)[0];
+    const one = (id, board, top, thing, wide_) => {
+      const o = board.group.position,
+        [bw, bh] = board.size,
+        a = spot(o.x, o.y - bh / 2, o.z),
+        w = px(o, bw);
+      s.push([
+        id,
+        a[0],
+        a[1],
+        Math.max(w, px(thing, wide_)),
+        a[1] - spot(thing.x, top, thing.z)[1],
+        w,
+        (w * bh) / bw,
+      ]);
+    };
+    homes.forEach((h, i) =>
+      one(S.homes[i].id, h.board, h.base[1] + h.top * SIZE, h.g.position, 2.1 * SIZE),
+    );
     for (const id in spots) {
-      const o = spots[id].o.position,
-        a = spot(o.x, 0, o.z + 0.4),
-        b = spot(o.x, o.y + spots[id].up, o.z),
-        c = spot(o.x + spots[id].r, o.y, o.z),
-        l = spot(o.x, o.y, o.z);
-      s.push([id, a[0], a[1], (c[0] - l[0]) * 2, a[1] - b[1]]);
+      const q = spots[id];
+      one(id, q.board, q.o.position.y + q.up, q.o.position, q.r * 2);
     }
     const key = s.map((q) => q.slice(1).map(Math.round)).join();
     if (key !== placed) {
@@ -952,9 +1203,10 @@ void main(){
       const q = S.homes[i];
       h.v += ((q.on ? 1 : 0) - h.v) * ease(3.5);
       h.fillAt += ((q.full || 0) - h.fillAt) * ease(4);
-      h.body.color.copy(dark.set(P.dim)).lerp(white, h.v);
-      h.win.color.copy(tint.set('#352a55')).lerp(lit, h.v);
-      h.light.material.opacity = h.v * (0.28 + P.stars * 0.34);
+      h.body.color.copy(dark.set(P.dim)).lerp(white.set(P.warm), h.v);
+      h.win.color.copy(tint.set(P.pane)).lerp(lit, h.v);
+      h.light.material.opacity = h.v * (0.14 + P.stars * 0.3);
+      h.pool.material.opacity = h.v * (0.1 + P.stars * 0.6);
       if (h.level) {
         const y = Math.max(0.03, h.fillAt * h.tank.h * 0.96);
         h.level.scale.y = y;
@@ -962,9 +1214,11 @@ void main(){
       }
       h.hop = Math.max(0, h.hop - dt * 1.7);
       const b = Math.sin((1 - h.hop) * Math.PI * 2.5) * h.hop * 0.16,
-        k = wide ? 1.12 : 1.08;
+        k = SIZE;
+      h.board.group.rotation.z = b * 0.5;
       h.g.scale.set(k * (1 - b * 0.6), k * (1 + b), k * (1 - b * 0.6));
     });
+    water.material.uniforms.moon.value = S.moon[0];
     for (const { q, t: r, i } of spinners) {
       const speed = 0.25 + homes[i].v;
       if (r.spin) q.rotation.z -= r.spin[2] * speed * (still ? 0 : dt);
@@ -1028,6 +1282,7 @@ void main(){
       l.material.opacity = Math.sin(u * Math.PI);
     });
     frameUp();
+    wander(still ? 0 : t, W / H);
     gl.autoClear = false;
     gl.setRenderTarget(null);
     gl.clear();
@@ -1090,6 +1345,14 @@ void main(){
         fill.intensity = P.fill[2];
         flow.uniforms.c.value.set(mixed('#6fc3e0', P.sky[1], 0.45));
         scene.fog.color.set(P.sky[2]);
+        gl.setClearColor(mixed(P.sky[1], P.sky[2], 0.45));
+        mood.rim.value.set(P.rim[0]);
+        mood.rimPower.value = P.rim[1];
+        mood.snow.value = S.season === 'winter' ? 0.85 : 0;
+        mood.grass.value.set(LAND[S.season][0]);
+        mood.bloom.value.set(LAND[S.season][1]);
+        mood.stoneA.value.set(P.stone[0]);
+        mood.stoneB.value.set(P.stone[1]);
         const u = sky.uniforms;
         u.a.value.set(P.sky[0]);
         u.b.value.set(P.sky[1]);
@@ -1099,6 +1362,15 @@ void main(){
         u.milky.value = S.event === 'milky' ? 1 : 0;
         u.dark.value = P.stars;
         gl.shadowMap.needsUpdate = true;
+        placed = '';
+      }
+      if (W) {
+        S.homes.forEach((h, i) => {
+          boards[i].write(h.name || '', h.note || '', h.on);
+          boards[i].hang();
+        });
+        posts[0].write(S.signs?.boat || 'Plan', '', false, 0.42);
+        posts[1].write(S.signs?.cat || 'Just rest', '', !!S.rest, 0.42);
         placed = '';
       }
       const big = S.event === 'moonrise';

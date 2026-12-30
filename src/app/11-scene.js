@@ -51,13 +51,20 @@ function scene() {
     age: special() === 'moonrise' && !felt ? 0.5 : age,
     sunny: !felt && !pal().st,
     rest: day(cur).energy === 'rest',
-    creature: ZOO[guest()].o,
-    pad: 96,
+    creatures: [0, 4, 9]
+      .map((i) => (guest() + i) % 13)
+      .filter((i) => i !== secret(now().slice(0, 7)))
+      .map((i) => ZOO[i].o),
+    pad: 122,
+    signs: { boat: planSign(), cat: restSign() },
     homes: onHill().map((h, i) => {
       const v = val(h, cur),
         k = kin(h, i);
       return {
         id: h.id,
+        name: h.name,
+        note: h.kind === 'count' ? v + ' of ' + (h.target || 1) : '',
+
         kind: k,
         hue: HUE[k],
         on: v > 0,
@@ -71,16 +78,12 @@ function scene() {
 /* the village says where each building is on screen; its button goes there */
 function placeSpots(s = spotAt) {
   spotAt = s;
-  for (const [id, x, y, w, h] of s) {
+  for (const [id, x, y, w, h, sw, sh] of s) {
     const e = stage.querySelector(`[data-spot="${CSS.escape(id)}"]`);
     if (!e) continue;
     e.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
-    e.style.setProperty('--w', w.toFixed() + 'px');
-    e.style.setProperty('--h', h.toFixed() + 'px');
-    // keep the label on the screen, even when its building is near the edge
-    const half = (e.querySelector('.pin')?.offsetWidth || 0) / 2 + 6,
-      dx = x < half ? half - x : x > stage.clientWidth - half ? stage.clientWidth - half - x : 0;
-    e.style.setProperty('--dx', dx.toFixed() + 'px');
+    for (const [k, v] of Object.entries({ w, h, sw, sh }))
+      e.style.setProperty('--' + k, v.toFixed() + 'px');
   }
 }
 const fetchVillage = () =>
@@ -98,6 +101,8 @@ async function openScene() {
     await fetchVillage();
     village = window.openVillage(lake, placeSpots);
     stage.classList.add('built');
+    // the signs are painted, so they need the handwriting before they can be written
+    document.fonts?.load('700 20px Gaegu').then(scene, () => {});
     new ResizeObserver(fitScene).observe(stage);
     fitScene();
   } catch {

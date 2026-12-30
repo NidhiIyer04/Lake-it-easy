@@ -101,3 +101,15 @@ test('habits beyond the eight buildings wait below the hill', async ({ page }) =
   await page.locator('#also').getByRole('button', { name: 'Habit 9' }).click();
   await expect(page.locator('#h-n9')).toHaveAttribute('aria-pressed', 'true');
 });
+
+test('the line under the greeting changes when tapped, and knows which day is open', async ({
+  page,
+}) => {
+  await openLake(page);
+  const line = page.locator('#place');
+  const first = await line.textContent();
+  await line.click();
+  await expect(line).not.toHaveText(first);
+  await page.click('#dp');
+  await expect(line).toContainText('3 March');
+});

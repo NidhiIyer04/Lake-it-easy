@@ -55,16 +55,6 @@ const SKIES = ['pearl', 'lanterns', 'milky', 'saturn', 'comet', 'moonrise', 'met
     const n = gap_('2026-12-30', now());
     return SKIES[(((n * 3) % 8) + 8) % 8];
   };
-const SKYN = {
-  pearl: 'Pearl clouds tonight',
-  pearl2: 'A mother-of-pearl sky tonight',
-  lanterns: 'A lantern night',
-  milky: 'The Milky Way is out',
-  saturn: 'A ringed planet is close tonight',
-  comet: 'A comet is passing',
-  moonrise: 'A great big moon tonight',
-  meteors: 'Shooting stars tonight',
-};
 const LEAF = {
   winter: '#8fa6b4',
   spring: '#d9a5ac',

@@ -1,5 +1,6 @@
 // The eight buildings. Each returns the walls and roofs, the windows, and any parts that turn.
-import { ball, box, cone, cyl, dome, join, mixed, part, ring } from './kit.js';
+import { Color } from 'three';
+import { ball, box, cone, cyl, dome, join, mixed, part, puff, ring, rnd } from './kit.js';
 
 const CREAM = '#fff0dc',
   STONE = '#cbb7c4',
@@ -7,6 +8,20 @@ const CREAM = '#fff0dc',
   DARK = '#4a2f4d',
   LEAF = '#6fa77a';
 const PI = Math.PI;
+
+// a round roof in overlapping rows of tiles
+const tiles = (c, r, h, y, n = 5, x = 0, z = 0) =>
+  Array.from({ length: n }, (_, i) => {
+    const a = 1 - i / n,
+      b = 1 - (i + 1) / n;
+    return part(
+      cyl(r * b + 0.01, r * a + 0.035, h / n, 22),
+      mixed(c, i % 2 ? '#ffffff' : DARK, i % 2 ? 0.1 : 0.08),
+      [x, y + ((i + 0.5) * h) / n, z],
+    );
+  });
+const bush = (x, z, r, c, i = 1) =>
+  part(puff(r, i), [mixed(c, DARK, 0.4), mixed(c, '#ffffff', 0.2)], [x, r * 0.75 + 0.1, z]);
 
 const arch = (x, y, z, w = 0.2, h = 0.32, turn = 0) => [
   part(box(w, h, 0.05), '#fff', [x, y, z], [0, turn, 0]),
@@ -34,12 +49,12 @@ const water = (c) => ({
     part(box(1.25, 0.07, 0.07), WOOD, [0, 0.55, -0.5]),
     part(cyl(0.86, 0.86, 0.1, 20), mixed(c, DARK, 0.35), [0, 0.94, 0]),
     part(ring(0.8, 0.045, 24), mixed(c, DARK, 0.35), [0, 2.04, 0], [PI / 2, 0, 0]),
-    part(cone(0.96, 0.62, 18), c, [0, 2.36, 0]),
-    part(ball(0.09), CREAM, [0, 2.7, 0]),
+    ...tiles(c, 0.96, 0.54, 2.05),
+    part(ball(0.09), CREAM, [0, 2.6, 0]),
   ],
   win: [],
   tank: { r: 0.76, y: 1, h: 1.02 },
-  top: 2.8,
+  top: 2.7,
 });
 
 const study = (c) => ({
@@ -49,7 +64,7 @@ const study = (c) => ({
     part(cyl(0.78, 0.78, 0.12, 18), mixed(c, DARK, 0.25), [0, 1.46, 0]),
     ...door(0, 0.74),
     part(box(0.5, 0.5, 0.5), CREAM, [0.78, 0.36, 0.1]),
-    part(cone(0.45, 0.35, 4), c, [0.78, 0.78, 0.1], [0, PI / 4, 0]),
+    ...tiles(c, 0.4, 0.36, 0.6, 3, 0.78, 0.1),
   ],
   win: [...around(5, 0.71, 1.02, 0.17, 0.24, 0.63), arch(0.78, 0.36, 0.36, 0.14, 0.16)],
   turns: [
@@ -72,9 +87,9 @@ const move = (c) => ({
     plinth(),
     part(cyl(0.42, 0.78, 1.85, 8), CREAM, [0, 1, 0]),
     part(cyl(0.62, 0.62, 0.08, 8), WOOD, [0, 0.95, 0]),
-    part(cone(0.56, 0.6, 8), c, [0, 2.2, 0]),
+    ...tiles(c, 0.54, 0.62, 1.9, 4),
     ...door(0, 0.74),
-    part(cyl(0.05, 0.05, 0.5, 6), DARK, [0, 1.82, 0.5], [PI / 2, 0, 0]),
+    part(cyl(0.05, 0.05, 0.5, 6), DARK, [0, 1.7, 0.5], [PI / 2, 0, 0]),
   ],
   win: [
     arch(0, 1.3, 0.58, 0.18, 0.24),
@@ -89,17 +104,17 @@ const move = (c) => ({
             s = Math.sin(a),
             k = Math.cos(a);
           return [
-            part(box(0.05, 1.1, 0.04), WOOD, [s * 0.55, k * 0.55, 0], [0, 0, -a]),
+            part(box(0.05, 0.9, 0.04), WOOD, [s * 0.45, k * 0.45, 0], [0, 0, -a]),
             part(
-              box(0.27, 0.86, 0.03),
+              box(0.25, 0.68, 0.03),
               CREAM,
-              [s * 0.66 + k * 0.16, k * 0.66 - s * 0.16, 0.02],
+              [s * 0.54 + k * 0.15, k * 0.54 - s * 0.15, 0.02],
               [0, 0, -a],
             ),
           ];
         })
         .concat(part(ball(0.1), c, [0, 0, 0.05])),
-      at: [0, 1.82, 0.76],
+      at: [0, 1.7, 0.76],
       spin: [0, 0, 0.5],
     },
   ],
@@ -147,11 +162,11 @@ const care = (c) => ({
     ),
     part(cone(0.13, 0.3, 8), c, [0, 1.62, 0]),
     part(cyl(0.05, 0.07, 0.5, 6), WOOD, [0, 0.6, 0]),
-    part(ball(0.36), LEAF, [0, 0.98, 0]),
-    part(ball(0.22), c, [-0.4, 0.55, 0.25]),
-    part(ball(0.2), '#f08fa3', [0.4, 0.53, 0.28]),
-    part(ball(0.17), '#f7c873', [0.05, 0.5, 0.52]),
-    part(ball(0.2), LEAF, [0.3, 0.6, -0.35]),
+    part(puff(0.36, 1), LEAF, [0, 0.98, 0]),
+    part(puff(0.22, 2), c, [-0.4, 0.55, 0.25]),
+    part(puff(0.2, 3), '#f08fa3', [0.4, 0.53, 0.28]),
+    part(puff(0.17, 4), '#f7c873', [0.05, 0.5, 0.52]),
+    part(puff(0.2, 5), LEAF, [0.3, 0.6, -0.35]),
   ],
   win: [],
   glass: { r: 0.79, y: 0.7 },
@@ -231,12 +246,49 @@ const people = (c) => ({
 });
 
 const PLANS = [water, study, move, read, care, make, quiet, people];
+// walls get darker near the ground and under the eaves, the way corners do
+const shade = (g) => {
+  const p = g.attributes.position,
+    c = g.attributes.color;
+  for (let i = 0; i < p.count; i++) {
+    const k = 0.74 + 0.26 * Math.min(1, Math.max(0, p.getY(i) - 0.05) / 0.7);
+    c.setXYZ(i, c.getX(i) * (0.9 * k + 0.1), c.getY(i) * k, c.getZ(i) * (0.94 * k + 0.06));
+  }
+  return g;
+};
+// a wooden frame a little larger than the window, set a little further in
+const frame = (pane) => {
+  const g = pane.clone(),
+    c = new Color('#9a6a66');
+  g.computeBoundingBox();
+  const { min, max } = g.boundingBox,
+    x = (min.x + max.x) / 2,
+    y = (min.y + max.y) / 2,
+    z = (min.z + max.z) / 2,
+    far = Math.hypot(x, z) || 1;
+  g.translate(-x, -y, -z);
+  g.scale(1.32, 1.24, 1.05);
+  g.translate(x - (x / far) * 0.022, y, z - (z / far) * 0.022);
+  for (let i = 0; i < g.attributes.color.count; i++) g.attributes.color.setXYZ(i, c.r, c.g, c.b);
+  return g;
+};
 export function plan(kind, c) {
-  const p = PLANS[kind % PLANS.length](c);
+  const p = PLANS[kind % PLANS.length](c),
+    panes = p.win.map((w) => (Array.isArray(w) ? join(w) : w)),
+    green = Array.from({ length: 5 }, (_, i) => {
+      const a = [2.5, 2.9, 0.35, -0.1, 3.5][i];
+      return bush(
+        Math.cos(a) * 0.95,
+        Math.sin(a) * 0.8,
+        0.13 + rnd(i + kind) * 0.08,
+        LEAF,
+        i + kind,
+      );
+    });
   return {
     ...p,
-    body: join(p.body),
-    win: p.win.length ? join(p.win) : null,
+    body: shade(join([...p.body, ...panes.map(frame), ...green])),
+    win: panes.length ? join(panes) : null,
     turns: (p.turns || []).map((t) => ({ ...t, geometry: join(t.parts) })),
   };
 }
