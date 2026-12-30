@@ -34,6 +34,11 @@ const until = (k) => {
         ? 'in ' + n + ' days'
         : 'on ' + dt(k).getDate() + ' ' + MON[dt(k).getMonth()];
 };
+/* two small pictures only the drawer uses */
+const DRAWN = {
+  days: '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M14 22h72v66H14z" fill="#fffaf0" stroke="#23434a" stroke-width="3"/><path d="M14 22h72v18H14z" fill="#c96f55"/><path d="M32 12v18M68 12v18" stroke="#23434a" stroke-width="6" stroke-linecap="round"/><g fill="#8fb7ad"><circle cx="30" cy="54" r="6"/><circle cx="50" cy="54" r="6"/><circle cx="70" cy="54" r="6"/><circle cx="30" cy="74" r="6"/></g><circle cx="50" cy="74" r="7" fill="#f4b45f"/></svg>',
+  jar: '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M30 20h40v10q14 6 14 20v28q0 12-12 12H28q-12 0-12-12V50q0-14 14-20z" fill="#cfe3dc"/><path d="M16 58h68v20q0 12-12 12H28q-12 0-12-12z" fill="#f4c56b"/><path d="M26 10h48v12H26z" fill="#c96f55"/><g fill="#e79a4c"><circle cx="34" cy="72" r="9"/><circle cx="56" cy="66" r="9"/><circle cx="68" cy="80" r="8"/></g></svg>',
+};
 const VIEWS = {
   days() {
     const T = now(),
@@ -172,29 +177,43 @@ const VIEWS = {
     return `<div id="gw" style="max-width:250px;margin:0 auto 24px">${win(g)}</div><h1>${esc(g.title)}</h1><p class="soft">${esc(g.why)}</p><ul id="did">${(g.steps || []).map((s, i) => `<li><button class="word" id="t${i}" data-a="step" data-v="${i}" aria-pressed="${!!s.d}" style="font-size:20px">${esc(s.t)}</button></li>`).join('')}</ul>${btn('editgoal', arg, 'Edit this')}`;
   },
   drawer() {
-    const b = vals(S.books, () => 0).find((x) => x.status === 'now');
-    return `<h1>The drawer</h1><p class="soft">Things to keep, for when you want them.</p>${rows(
+    const T = now(),
+      m = T.slice(0, 7),
+      reading = vals(S.books, () => 0).find((b) => b.status === 'now'),
+      next = vals(S.dates, (a, b) => (a.date < b.date ? -1 : 1)).find((d) => d.date >= T),
+      spent = vals(S.spends, () => 0)
+        .filter((s) => s.date.startsWith(m))
+        .reduce((a, s) => a + s.amt, 0),
+      kept = mdays(m).filter((k) => state(k) === 'lit').length,
+      n = (c, w, none) => (Object.keys(S[c]).length ? pl(Object.keys(S[c]).length, w) : none);
+    const D = [
       [
-        ['letters', 'Letters', 'What each month becomes'],
-        ['days', 'Days', 'Fill in any day or week'],
-        ['books', 'Bookshelf', b ? 'Reading ' + esc(b.title) : ''],
-        [
-          'wins',
-          'Things I did',
-          Object.keys(S.wins).length
-            ? pl(Object.keys(S.wins).length, 'thing') + ' kept'
-            : 'For the days you forget',
-        ],
-        ['sparks', 'Sparks I kept', 'Ideas for another day'],
-        ['dates', 'Dates', ''],
-        ['money', 'Money', ''],
-        ['links', 'My other corners', ''],
-        ['habits', 'What I keep track of', 'Each one is a building'],
-        ['settings', 'The lake', 'Season, weather and name'],
-      ].map(([k, t, s]) => [
-        `<a href="#${k}">${t}</a>${s ? `<span class="soft sm">${s}</span>` : ''}`,
-      ]),
-    )}${btn('breathe', '1', 'Breathe with the moon')}`;
+        'letters',
+        'owl',
+        'Letters',
+        opens(m) <= T ? 'One is waiting' : 'Next opens ' + until(opens(m)),
+      ],
+      ['days', 'days', 'Days', kept ? pl(kept, 'day') + ' kept this month' : 'Fill in any day'],
+      ['books', 'books', 'Bookshelf', reading ? 'Reading ' + esc(reading.title) : 'Empty for now'],
+      ['wins', 'rocket', 'Things I did', n('wins', 'thing', 'For bad days')],
+      ['sparks', 'star', 'Sparks', n('sparks', 'idea', 'Ideas I kept')],
+      [
+        'dates',
+        'flower',
+        'Dates',
+        next ? esc(next.title) + ', ' + until(next.date) : 'Birthdays, trips',
+      ],
+      ['money', 'jar', 'Money', spent ? rs(spent) + ' this month' : 'Nothing spent yet'],
+      ['habits', 'lantern', 'My buildings', pl(habits().length, 'habit')],
+      ['settings', 'boat', 'The lake', 'Seasons, backups'],
+    ];
+    if (set().links?.length) D.push(['links', 'cons', 'My other corners', '']);
+    return `<h1>The drawer</h1><div class="onchest" aria-hidden="true">${sv('teapot')}${sv('cat')}${sv('chai')}</div><div class="chest">${D.map(
+      ([k, i, t, s], j) =>
+        `<a id="dr-${k}" href="#${k}"${j === 0 || (j === D.length - 1 && D.length % 2 === 0) ? ' class="wide"' : ''}><span class="slip">${DRAWN[i] || sv(i)}<span><b>${t}</b>${s ? `<small>${s}</small>` : ''}</span></span><i></i></a>`,
+    ).join(
+      '',
+    )}</div><button class="calm" id="breathe-1" data-a="breathe">${sv('moon')}<span><b>Breathe with the moon</b><small>One quiet minute</small></span></button>`;
   },
   books() {
     return shelf();

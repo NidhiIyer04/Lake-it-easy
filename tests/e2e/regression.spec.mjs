@@ -53,6 +53,47 @@ test('the mood moons update when tapped', async ({ page }) => {
   expect((await saved(page))['days/2027-03-04'].mood).toBe(2);
 });
 
+test('the moon over the lake grows with the mood, and is remembered for each day', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await openLake(page, { at: '2027-01-22T22:00:00+05:30' });
+  const lit = async (mood) => {
+    if (mood !== undefined) await page.click(`#mo${mood}`);
+    await page.clock.runFor(100);
+    return page.evaluate(() => {
+      const c = document.querySelector('#lake');
+      const top = Math.round(c.height * 0.45);
+      const { data } = c.getContext('2d').getImageData(0, 0, c.width, top);
+      let n = 0;
+      for (let i = 0; i < data.length; i += 4)
+        if (data[i] > 225 && data[i + 1] > 215 && data[i + 2] > 180) n++;
+      return n / devicePixelRatio ** 2;
+    });
+  };
+  const seen = [];
+  for (const mood of [0, 1, 2, 3, 4]) seen.push(await lit(mood));
+  for (let i = 1; i < 5; i++) expect(seen[i], `mood ${i}`).toBeGreaterThan(seen[i - 1]);
+  await page.click('#dp');
+  await page.click('#mo0');
+  await page.click('#dn');
+  expect(await lit()).toBeCloseTo(seen[4], -2);
+});
+
+test('the lake keeps moving when the page is scrolled', async ({ page }) => {
+  await openLake(page);
+  await page.evaluate(() => scrollTo(0, 9999));
+  const picture = () =>
+    page.evaluate(
+      () =>
+        document.querySelector('#lake').toDataURL().length +
+        document.querySelector('#lake').toDataURL().slice(-4000),
+    );
+  const before = await picture();
+  await page.clock.runFor(1500);
+  expect(await picture()).not.toBe(before);
+});
+
 test('sliding the moon in the planner changes the stopping time and keeps it', async ({ page }) => {
   await openLake(page);
   await page.goto('./#plan');
@@ -131,6 +172,21 @@ test('nothing is wider than the screen', async ({ page }) => {
     const extra = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     expect(extra, view).toBeLessThanOrEqual(0);
   }
+});
+
+test('drawer labels stay inside their drawers', async ({ page }) => {
+  await openLake(page);
+  await page.goto('./#drawer');
+  const spilled = await page.evaluate(() =>
+    [...document.querySelectorAll('.slip')]
+      .filter(
+        (e) =>
+          e.scrollWidth > e.clientWidth + 1 ||
+          [...e.querySelectorAll('b')].some((b) => b.scrollWidth > b.clientWidth + 1),
+      )
+      .map((e) => e.textContent),
+  );
+  expect(spilled).toEqual([]);
 });
 
 test('a story picture can be saved', async ({ page }) => {

@@ -4,7 +4,7 @@ A quiet place to end the day. Habits, a planner, a journal, a bookshelf and a vi
 
 ![A small lit village on a lake at night, under a half moon and pearl-coloured clouds](public/og.jpg)
 
-Each habit is a building. Tap it when you've done it, its windows light, and a lantern goes up. Miss a week and you can fill it in later. Every day you keep adds a star, and at the end of the month the stars turn out to be something.
+Each habit is a building. Tap it when you've done it, its windows light, and a lantern goes up. Say how the day felt, and the moon over the lake follows. Miss a week and you can fill it in later. Every day you keep adds a star, and at the end of the month the stars turn out to be something.
 
 **[Open it](https://nidhiiyer04.github.io/lantern-lake/)** · [Why it is the way it is](docs/DESIGN.md) · [Running and deploying it](docs/RUNNING.md)
 

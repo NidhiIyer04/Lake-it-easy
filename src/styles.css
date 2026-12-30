@@ -1596,3 +1596,182 @@ dialog select {
 html {
   scroll-padding: 24px 0 96px;
 }
+
+/* the drawer: its button in the corner, and the chest it opens */
+#top h1,
+#top p {
+  padding-right: 60px;
+}
+#chest {
+  position: absolute;
+  top: 12px;
+  right: max(14px, calc(50% - 332px));
+  z-index: 4;
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #0d2831b8;
+  color: #f6ecd6;
+}
+#chest[hidden] {
+  display: none;
+}
+#home:not([hidden]) ~ #chest {
+  position: fixed;
+}
+#chest svg {
+  width: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#chest .open,
+#chest.in .shut {
+  display: none;
+}
+#chest.in .open {
+  display: block;
+}
+.onchest {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 26px;
+  margin: 6px 0 -9px;
+}
+.onchest svg {
+  width: 62px;
+}
+.onchest svg:nth-child(2) {
+  width: 78px;
+}
+.chest {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  padding: 20px 12px 14px;
+  border-radius: 6px 6px 3px 3px;
+  background: linear-gradient(#b87a61 10px, #7d463c 10px);
+  position: relative;
+  margin: 0 -8px 34px;
+}
+.chest::before,
+.chest::after {
+  content: '';
+  position: absolute;
+  bottom: -14px;
+  width: 26px;
+  height: 14px;
+  background: #5f342d;
+  border-radius: 0 0 6px 6px;
+}
+.chest::before {
+  left: 18px;
+}
+.chest::after {
+  right: 18px;
+}
+.chest a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 10px 9px;
+  border-radius: 4px;
+  background: #a9664f;
+  box-shadow:
+    inset 0 0 0 1.5px #8c5142,
+    0 3px 0 #5f342d;
+  text-decoration: none;
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s;
+}
+.chest a:hover,
+.chest a:focus-visible,
+.chest a:active {
+  transform: translateY(4px) scale(1.02);
+  box-shadow:
+    inset 0 0 0 1.5px #8c5142,
+    0 12px 14px #2a1512a0;
+}
+.chest .wide {
+  grid-column: 1 / -1;
+}
+.chest a > i {
+  width: 30px;
+  height: 9px;
+  border-radius: 2px 2px 9px 9px;
+  background: #f4cc8d;
+  box-shadow: 0 2px 0 #6d3b32;
+}
+.slip {
+  width: 100%;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 10px 8px 7px;
+  min-height: 70px;
+  background: #fbf0d8;
+  color: #23434a;
+  border-radius: 2px;
+}
+.slip svg {
+  width: 42px;
+  height: 42px;
+  flex: none;
+}
+.slip b,
+.calm b {
+  display: block;
+  font: 18px/1.2 var(--serif);
+}
+.slip small {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font:
+    700 16px/17px Gaegu,
+    cursive;
+  color: #4c696b;
+  margin-top: 3px;
+}
+.wide .slip svg {
+  width: 52px;
+  height: 52px;
+}
+.wide .slip b {
+  font-size: 22px;
+}
+.calm {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  text-align: left;
+  padding: 8px 0;
+}
+.calm svg {
+  width: 46px;
+}
+.calm small {
+  font-size: 15px;
+  color: var(--soft);
+}
+#feelh + p {
+  font:
+    16px/1.4 'Gowun Dodum',
+    sans-serif;
+}
+@media (max-width: 379px) {
+  .chest a:not(.wide) .slip {
+    flex-direction: column;
+    text-align: center;
+    gap: 4px;
+  }
+}

@@ -16,7 +16,7 @@
 <div id="when"><button id="dp" data-a="move" data-v="-1" aria-label="The day before">‹</button><h2 id="dayh">Opening the lake…</h2><button id="dn" data-a="move" data-v="1" aria-label="The day after">›</button></div>
 <div class="duo" id="tools" style="justify-content:space-between;gap:4px 20px;margin:0 0 4px"></div>
 <ul id="did"></ul>
-<div id="feel" hidden><div class="bit"><h2 id="feelh">How did it feel?</h2><div id="moons"></div>
+<div id="feel" hidden><div class="bit"><h2 id="feelh">How did it feel?</h2><p class="soft">The moon over the lake will follow.</p><div id="moons"></div>
 <label for="note" class="soft">One line, if you have one</label><textarea id="note" rows="2" style="margin-top:6px;resize:vertical" placeholder="Anything at all"></textarea>
 <button class="word" id="proud" data-a="proud" style="font-size:19px;width:100%">I'm proud of this one</button></div></div>
 <div id="extra"></div>
@@ -43,7 +43,8 @@
 <div class="tray" id="tray" hidden><div class="tb" id="tb"></div><div class="sts" id="sts"></div></div>
 
 </main>
-<nav id="bar" aria-label="Places"><div><a href="#home" data-a="log">Today</a><a href="#plan">Plan</a><a href="#journal">Journal</a><a href="#progress">Progress</a><a href="#vision">Vision</a><a href="#drawer">Drawer</a></div></nav>
+<nav id="bar" aria-label="Places"><div><a href="#home" data-a="log">Today</a><a href="#plan">Plan</a><a href="#journal">Journal</a><a href="#progress">Progress</a><a href="#vision">Vision</a></div></nav>
+<a id="chest" href="#drawer" aria-label="Open the drawer"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="shut" d="M4 4h16v15H4zM4 9h16M4 14h16M10.500 6.500h3M10.500 11.500h3M10.500 16.500h3M6.500 19v2M17.500 19v2"/><path class="open" d="M6 6l12 12M18 6L6 18"/></svg></a>
 <dialog id="dlg" aria-labelledby="dt"><div style="display:flex;justify-content:space-between;gap:16px"><h2 id="dt"></h2><button class="link" id="dx" data-a="close" style="flex:none">Close</button></div><div id="db"></div></dialog>
 <div id="toast" role="status" hidden></div>
 <!-- scripts -->

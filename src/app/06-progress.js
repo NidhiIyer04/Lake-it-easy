@@ -215,7 +215,13 @@ function render() {
       : 'Moored at ' + placeName() + ' this week';
   $('top').style.setProperty('--c', pal().st ? '#fff8e6' : '#143a43');
   const par = PARENT[view];
-  $('back').hidden = !par;
+  $('back').hidden = view === 'plan' || view === 'welcome';
+  $('back').style.visibility = par ? '' : 'hidden';
+  const inside = view === 'drawer';
+  $('chest').hidden = view === 'welcome';
+  $('chest').href = inside ? '#home' : '#drawer';
+  $('chest').classList.toggle('in', inside);
+  $('chest').setAttribute('aria-label', inside ? 'Close the drawer' : 'Open the drawer');
   $('back').href = '#' + (par || 'home');
   $('back').textContent =
     '‹ ' +
