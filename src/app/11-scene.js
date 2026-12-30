@@ -805,8 +805,8 @@ function paint() {
   sheen = cx.createLinearGradient(0, hz, 0, Hh);
   sheen.addColorStop(0, p.w[0] + '50');
   sheen.addColorStop(0.5, p.w[1] + 'a0');
-  sheen.addColorStop(0.85, '#12333cd0');
-  sheen.addColorStop(1, '#12333c');
+  sheen.addColorStop(0.85, GROUND[sky()][0] + 'd0');
+  sheen.addColorStop(1, GROUND[sky()][0]);
   /* paper grain */
   kx.globalAlpha = 0.05;
   for (let i = 0; i < 2600; i++) {

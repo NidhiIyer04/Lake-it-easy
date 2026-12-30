@@ -1,12 +1,22 @@
 /* ---------- vision windows: dawn comes up as steps are done ---------- */
+/* night sky from top to horizon, then the same sky at dawn */
+const DAWNS = [
+  ['#2a1f5c', '#5b4496', '#c98bb0', '#8fa9e8', '#e8c6e0', '#ffe0b8'],
+  ['#16404b', '#3c7f86', '#9cc7a0', '#86c9c6', '#d6e8c0', '#ffe3a8'],
+  ['#4a1f4a', '#94426a', '#f09a7a', '#f2a5b5', '#ffcfb0', '#fff0c0'],
+  ['#1b2f66', '#3f6bb0', '#e8b26a', '#7fbdf0', '#cfe6ea', '#ffe7a6'],
+  ['#3a2350', '#a0563f', '#f0b04e', '#f7a86a', '#ffd48a', '#fff3c4'],
+];
 let wn = 0;
 function win(g) {
   const s = g.steps || [],
     t = s.length ? s.filter((x) => x.d).length / s.length : 0,
     n = 'w' + wn++,
-    A = mix('#16404b', '#86bab8', t),
-    B = mix('#3c6f73', '#d6dcc0', t),
-    C = mix('#86a08d', '#fbdcab', t),
+    k0 = Math.floor(hash(g.id + 'hue') * DAWNS.length),
+    [d1, d2, d3, l1, l2, l3] = DAWNS[g.order > 0 && g.order < 99 ? g.order % DAWNS.length : k0],
+    A = mix(d1, l1, t),
+    B = mix(d2, l2, t),
+    C = mix(d3, l3, t),
     h1 = mix('#2d5f66', '#93b5a4', t),
     h2 = mix('#1c4852', '#5d8f88', t),
     h3 = mix('#0f303a', '#2c5f66', t),

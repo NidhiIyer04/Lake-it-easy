@@ -66,13 +66,8 @@ const A = {
       if (d.energy === 'rest' && d.h[v]) d.energy = '';
     });
   },
-  cups(v, b) {
-    const i = b.dataset.h,
-      n = +v;
-    edit(cur, (d) => {
-      d.h[i] = d.h[i] === n ? n - 1 : n;
-      if (d.energy === 'rest' && d.h[i]) d.energy = '';
-    });
+  less(v) {
+    edit(cur, (d) => (d.h[v] = Math.max(0, (d.h[v] || 0) - 1)));
   },
   rest() {
     const r = day(cur).energy === 'rest',
@@ -417,7 +412,7 @@ const A = {
   },
   async savefile() {
     const blob = new Blob([JSON.stringify(S, null, 1)], { type: 'application/json' });
-    const said = await saveBlob(blob, 'lantern-lake-backup-' + now() + '.json');
+    const said = await saveBlob(blob, 'wickmere-backup-' + now() + '.json');
     if (said) A.backedup();
     toast(said ? 'Backup saved' : 'It couldn’t be saved here. Copy a backup instead.');
   },
@@ -452,7 +447,7 @@ document.addEventListener('change', (e) => {
 function route() {
   const h = location.hash.slice(1);
   const m = h.match(/^(week|letter|goal|habit)-(.+)$/);
-  view = m ? m[1] : !VIEWS[h] && !ST[h] ? 'home' : h;
+  view = m ? m[1] : ROOMS[h.split('/')[0]] ? h.split('/')[0] : !VIEWS[h] && !ST[h] ? 'home' : h;
   sel = -1;
   if (!ST[view]) deco = false;
   arg = m ? m[2] : '';

@@ -16,7 +16,11 @@ function html(i, h) {
     e._h = h;
     const f = e.contains(document.activeElement) ? document.activeElement.id : '';
     e.innerHTML = h;
-    if (f) $(f)?.focus();
+    if (f) {
+      const t = $(f);
+      t?.focus({ preventScroll: true });
+      if (t?.type === 'search') t.setSelectionRange(t.value.length, t.value.length);
+    }
   }
 }
 const btn = (a, v, t, c = 'link') =>
@@ -193,7 +197,7 @@ const VIEWS = {
         'Letters',
         opens(m) <= T ? 'One is waiting' : 'Next opens ' + until(opens(m)),
       ],
-      ['days', 'days', 'Days', kept ? pl(kept, 'day') + ' kept this month' : 'Fill in any day'],
+      ['days', 'days', 'Days', kept ? kept + ' kept so far' : 'Fill in any day'],
       ['books', 'books', 'Bookshelf', reading ? 'Reading ' + esc(reading.title) : 'Empty for now'],
       ['wins', 'rocket', 'Things I did', n('wins', 'thing', 'For bad days')],
       ['sparks', 'star', 'Sparks', n('sparks', 'idea', 'Ideas I kept')],
@@ -208,9 +212,9 @@ const VIEWS = {
       ['settings', 'boat', 'The lake', 'Seasons, backups'],
     ];
     if (set().links?.length) D.push(['links', 'cons', 'My other corners', '']);
-    return `<h1>The drawer</h1><div class="onchest" aria-hidden="true">${sv('teapot')}${sv('cat')}${sv('chai')}</div><div class="chest">${D.map(
+    return `<h1>The drawer</h1>${doors()}<div class="onchest" aria-hidden="true">${sv('teapot')}${sv('cat')}${sv('chai')}</div><div class="chest">${D.map(
       ([k, i, t, s], j) =>
-        `<a id="dr-${k}" href="#${k}"${j === 0 || (j === D.length - 1 && D.length % 2 === 0) ? ' class="wide"' : ''}><span class="slip">${DRAWN[i] || sv(i)}<span><b>${t}</b>${s ? `<small>${s}</small>` : ''}</span></span><i></i></a>`,
+        `<a id="dr-${k}" style="--p:${['#f0b45a', '#5fa8a0', '#d9667a', '#7a68c4', '#8bb368', '#e98a5f', '#4f8fc4', '#c77bb0', '#d9a03f', '#5fa8a0'][j]}" href="#${k}"${j === 0 || (j === D.length - 1 && D.length % 2 === 0) ? ' class="wide"' : ''}><span class="slip">${DRAWN[i] || sv(i)}<span><b>${t}</b>${s ? `<small>${s}</small>` : ''}</span></span><i></i></a>`,
     ).join(
       '',
     )}</div><button class="calm" id="breathe-1" data-a="breathe">${sv('moon')}<span><b>Breathe with the moon</b><small>One quiet minute</small></span></button>`;

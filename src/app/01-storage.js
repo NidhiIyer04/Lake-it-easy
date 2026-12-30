@@ -11,6 +11,7 @@ const NAMES = [
     'tasks',
     'journal',
     'sparks',
+    'jobs',
   ],
   S = {};
 for (const n of NAMES) S[n] = {};
@@ -82,6 +83,7 @@ function warn(t) {
    - in localStorage, if the browser won't open a database
    - in the owner's hosted database, when the page runs as a hosted artifact
    - nowhere (off), when that hosted database can't be reached, so nothing is written twice */
+/* The app was called Lantern lake at first. Saved lakes still go by that name, so none are lost. */
 const KEY = 'lantern-lake:v1',
   ls = {
     get(k) {
@@ -230,6 +232,7 @@ const NEEDS = {
   dates: (v) => typeof v.title === 'string' && DATE.test(v.date),
   spends: (v) => v.amt > 0 && DATE.test(v.date),
   tasks: (v) => typeof v.text === 'string',
+  jobs: (v) => typeof v.company === 'string' && typeof v.role === 'string',
   sparks: (v) => typeof v.text === 'string' && DATE.test(v.date),
 };
 function tidy(v, name, depth = 0) {
@@ -242,7 +245,15 @@ function tidy(v, name, depth = 0) {
     return o;
   }
   if (NUMBERS.has(name)) return Number.isFinite(+v) ? +v : 0;
-  if (name === 'date' || name === 'finished' || name === 'start' || name === 'on')
+  if (
+    name === 'date' ||
+    name === 'finished' ||
+    name === 'start' ||
+    name === 'on' ||
+    name === 'by' ||
+    name === 'sent' ||
+    name === 'later'
+  )
     return DATE.test(v) ? v : '';
   return typeof v === 'string' ? v.slice(0, 20000) : v;
 }

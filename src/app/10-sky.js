@@ -102,6 +102,19 @@ const PAL = {
     st: 0,
   },
 };
+/* the page below the lake takes its colour from the hour: plum at night, mulberry at dusk */
+const GROUND = {
+  night: ['#271c3d', '#1b132c', '#c6b8d8', '#45386a'],
+  dusk: ['#4a2541', '#381a31', '#e0c1cf', '#6d4164'],
+  dawn: ['#4d3357', '#3a2542', '#dac5df', '#6b4d77'],
+  day: ['#1e4a4d', '#16383b', '#b4d0c8', '#356669'],
+};
+function tint() {
+  const [bg, deep, soft, line] = ROOMS[view]?.[0] || GROUND[sky()],
+    r = document.documentElement.style;
+  if (r.getPropertyValue('--bg') === bg) return;
+  for (const [k, v] of Object.entries({ bg, deep, soft, line })) r.setProperty('--' + k, v);
+}
 let pk = '',
   pv = null;
 const pal = () => {

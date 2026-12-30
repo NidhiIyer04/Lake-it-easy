@@ -3,22 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lantern lake</title>
+<title>Wickmere</title>
 <!-- head -->
 <!-- styles -->
 </head>
 <body>
-<noscript><p style="padding:24px">Lantern lake needs JavaScript to draw the lake. <a href="about/">Read about it here.</a></p></noscript>
+<noscript><p style="padding:24px">Wickmere needs JavaScript to draw the lake. <a href="about/">Read about it here.</a></p></noscript>
 <p id="warn" role="status" hidden></p>
 <div id="home">
-<header id="sky"><canvas id="lake" aria-label="A small village by a lake, one building for each habit. Tap a building to light it. The same choices are in the list below."></canvas><canvas id="shine" aria-hidden="true"></canvas><div id="top"><h1 id="hi">Hello</h1><p id="place" class="sm" style="margin-top:4px"></p></div></header>
+<header id="sky"><canvas id="lake" aria-label="A small village by a lake, one building for each habit. Tap a building to light it. The same choices are in the list below."></canvas><canvas id="shine" aria-hidden="true"></canvas><div class="shore" aria-hidden="true"><svg viewBox="0 0 400 40" preserveAspectRatio="none"><path d="M0 40V22Q50 2 120 14T250 16 400 8V40Z"/></svg><svg class="reeds" viewBox="0 0 90 70"><g fill="none" stroke-width="2.500" stroke-linecap="round"><path d="M14 70q-2-30-8-46M22 70q0-34 4-54M32 70q2-24 10-36" stroke="#5f9d86"/></g><g fill="#c98a5a"><rect x="22" y="6" width="7" height="17" rx="3.500"/><rect x="2" y="14" width="6" height="15" rx="3"/></g><g transform="translate(58 52)"><path d="M0 18V2" stroke="#5f9d86" stroke-width="2.500"/><g fill="#f58ca0"><circle cx="0" cy="-6" r="5"/><circle cx="-6" cy="0" r="5"/><circle cx="6" cy="0" r="5"/><circle cx="0" cy="5" r="5"/></g><circle cx="0" cy="0" r="3.500" fill="#f7c65a"/></g><g transform="translate(78 60)"><path d="M0 12V2" stroke="#5f9d86" stroke-width="2.500"/><circle cy="-1" r="5" fill="#f7c65a"/></g></svg></div><div id="top"><h1 id="hi">Hello</h1><p id="place" class="sm" style="margin-top:4px"></p></div></header>
 <main id="log">
 <div id="when"><button id="dp" data-a="move" data-v="-1" aria-label="The day before">‹</button><h2 id="dayh">Opening the lake…</h2><button id="dn" data-a="move" data-v="1" aria-label="The day after">›</button></div>
-<div class="duo" id="tools" style="justify-content:space-between;gap:4px 20px;margin:0 0 4px"></div>
 <ul id="did"></ul>
-<div id="feel" hidden><div class="bit"><h2 id="feelh">How did it feel?</h2><p class="soft">The moon over the lake will follow.</p><div id="moons"></div>
-<label for="note" class="soft">One line, if you have one</label><textarea id="note" rows="2" style="margin-top:6px;resize:vertical" placeholder="Anything at all"></textarea>
-<button class="word" id="proud" data-a="proud" style="font-size:19px;width:100%">I'm proud of this one</button></div></div>
+<div id="tools"></div>
+<div id="feel" hidden><div class="felt"><h2 id="feelh">How did it feel?</h2><p>The moon over the lake will follow.</p><div id="moons"></div></div>
+<div class="slip2"><label for="note">One line, if you have one</label><textarea id="note" rows="2" placeholder="Anything at all"></textarea><button id="proud" data-a="proud">I'm proud of this one</button></div></div>
 <div id="extra"></div>
 </main></div>
 
@@ -26,7 +25,7 @@
 <main id="page" hidden style="padding-bottom:110px">
 <a id="back" href="#home">‹ Back to the lake</a>
 <div id="view"></div>
-<section id="hello" class="st" hidden><form class="sheet" style="margin-top:14px"><h1 style="font-size:clamp(40px,12vw,64px)">Lantern<i> lake</i></h1><p class="hand" style="margin-top:12px">A quiet place to end the day. Tap what you did, watch the lanterns go up, and see your year take shape.</p>
+<section id="hello" class="st" hidden><form class="sheet" style="margin-top:14px"><h1 style="font-size:clamp(40px,12vw,64px)">Wick<i>mere</i></h1><p class="hand" style="margin-top:12px">A quiet place to end the day. Tap what you did, watch the lanterns go up, and see your year take shape.</p>
 <h2 style="margin-top:30px">What should the lake call you?</h2><input id="hn" maxlength="30" autocomplete="given-name" aria-label="Your name" placeholder="Your name, or leave it blank">
 <h2 style="margin-top:32px">Build your village</h2><p class="hand2">Each thing you want to keep up is a building. Four is plenty, and you can rename them later.</p><div class="pick" id="hb1"></div>
 <h2 style="margin-top:32px">What are you hoping for?</h2><p class="hand2">These become windows on your vision board. Skip this if you'd rather wait.</p><div class="pick w" id="hb2"></div>
@@ -43,6 +42,7 @@
 <div class="tray" id="tray" hidden><div class="tb" id="tb"></div><div class="sts" id="sts"></div></div>
 
 </main>
+<main id="room" hidden><a id="rback" href="#drawer">‹ Drawer</a><div id="inroom"></div></main>
 <nav id="bar" aria-label="Places"><div><a href="#home" data-a="log">Today</a><a href="#plan">Plan</a><a href="#journal">Journal</a><a href="#progress">Progress</a><a href="#vision">Vision</a></div></nav>
 <a id="chest" href="#drawer" aria-label="Open the drawer"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="shut" d="M4 4h16v15H4zM4 9h16M4 14h16M10.500 6.500h3M10.500 11.500h3M10.500 16.500h3M6.500 19v2M17.500 19v2"/><path class="open" d="M6 6l12 12M18 6L6 18"/></svg></a>
 <dialog id="dlg" aria-labelledby="dt"><div style="display:flex;justify-content:space-between;gap:16px"><h2 id="dt"></h2><button class="link" id="dx" data-a="close" style="flex:none">Close</button></div><div id="db"></div></dialog>

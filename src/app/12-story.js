@@ -162,7 +162,7 @@ async function saveBlob(blob, filename) {
 Object.assign(A, {
   story,
   async savepic() {
-    const ok = await saveBlob(pic.blob, 'lantern-lake-' + pic.v + '.png');
+    const ok = await saveBlob(pic.blob, 'wickmere-' + pic.v + '.png');
     $('svn').textContent = ok
       ? 'Saved.'
       : 'It wasn’t saved. You can press and hold the picture instead.';
