@@ -46,19 +46,42 @@ test('aches, sick days and visits can be logged, changed and cleared', async ({ 
   await expect.poll(async () => (await saved(page))['body/2027-03-04']).toBeUndefined();
 });
 
-test('two periods are enough to show a cycle, and it says when it is only guessing', async ({
+test('there are stickers for a date', async ({ page }) => {
+  await openLake(page);
+  await page.goto('./#page');
+  await page.click('#dec1');
+  await page.click('#kbits');
+  await page.click('#sk-date');
+  await page.click('#jd'); // tapping the paper lets go of the sticker
+  await page.click('#kwords');
+  await page.click('#sk-datenight');
+  await expect(page.locator('#sh1 .stk')).toHaveCount(2);
+});
+
+test('two starts are enough to show a cycle, and it says when it is only guessing', async ({
   page,
 }) => {
   await openLake(page);
-  await expect(page.locator('#tm-body')).toBeVisible();
-  const body = {};
-  for (const d of ['2027-01-10', '2027-01-11', '2027-01-12', '2027-02-08', '2027-02-09'])
-    body[d] = { flow: 3 };
-  await bringIn(page, JSON.stringify({ ...emptyBackup, body }));
+  await bringIn(page, JSON.stringify({ ...emptyBackup, body: { '2027-02-03': { period: 1 } } }));
   await page.goto('./#body');
+  await expect(page.locator('.bstat')).toContainText('Mark one more start');
+  await expect(page.locator('.since')).toContainText('29 days since your last period started');
+  await page.click('#period');
+  await expect(page.locator('#period')).toHaveAttribute('aria-pressed', 'true');
+  expect((await saved(page))['body/2027-03-04']).toEqual({ period: 1 });
   await expect(page.locator('.cyc')).toContainText('29 days');
-  await expect(page.locator('.cyc')).toContainText('around 9 Mar');
+  await expect(page.locator('.cyc')).toContainText('around 2 Apr');
   await expect(page.locator('.bstat')).toContainText("aren't medical advice");
+  await expect(page.locator('.since')).toContainText('Your period started today');
+  await page.getByRole('button', { name: 'Add an earlier start date' }).click();
+  await page.fill('#f-on', '2027-01-04');
+  await page.click('#ff .go');
+  await expect(page.locator('.past li')).toHaveCount(3);
+  await expect(page.locator('.past li').nth(1)).toContainText('29');
+  await expect(page.locator('.cyc')).toContainText('29 and 30');
   await page.goto('./#journal');
-  await expect(page.locator('[id="j2027-03-09"]')).toHaveAccessibleName(/period may be due/);
+  await expect(page.locator('[id="j2027-03-04"]')).toHaveAccessibleName(/period started/);
+  await page.goto('./#body');
+  await page.click('#period');
+  await expect.poll(async () => (await saved(page))['body/2027-03-04']).toBeUndefined();
 });

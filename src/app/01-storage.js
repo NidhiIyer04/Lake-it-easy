@@ -215,7 +215,7 @@ if (tabs)
 /* A backup is a file from outside, so nothing in it is trusted. Numbers have to be numbers,
    dates have to be dates, and a record missing what the pages need is left out. */
 const NUMBERS = new Set(
-  'order target tinyTarget amt limit page pages mood at min need mins tmins from to bed en ea bookGoal x y s r n m f flow sick heart quiet'.split(
+  'order target tinyTarget amt limit page pages mood at min need mins tmins from to bed en ea bookGoal x y s r n m f flow period sick heart quiet'.split(
     ' ',
   ),
 );

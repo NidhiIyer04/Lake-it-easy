@@ -49,6 +49,10 @@ const STK = {
       '<path d="M12 60L30 30 54 44 70 18 90 40 74 74 40 82z" fill="none" stroke="#f7dca4" stroke-width="1.500"/><g fill="#fff3d2"><circle cx="12" cy="60" r="4"/><circle cx="30" cy="30" r="5"/><circle cx="54" cy="44" r="4"/><circle cx="70" cy="18" r="5"/><circle cx="90" cy="40" r="4"/><circle cx="74" cy="74" r="5"/><circle cx="40" cy="82" r="4"/></g>',
   },
   words: {
+    datenight: W2(
+      '<path d="M50 90C14 64 4 45 11 28c7-17 30-16 39 3 9-19 32-20 39-3 7 17-3 36-39 62z" fill="#d9566f"/><path d="M20 32q5-10 15-9" fill="none" stroke="#f7a9b8" stroke-width="4" stroke-linecap="round"/>',
+      tx('date', 50, 47, 19, '#fff3e2') + tx('night', 50, 65, 17, '#ffdf9e'),
+    ),
     showed: W2(
       `<path d="${scal(14, 38, 13)}" fill="${foil}"/>`,
       tx('i showed', 50, 48, 17) + tx('up', 50, 67, 22),
@@ -91,6 +95,9 @@ const STK = {
     ),
   },
   bits: {
+    date: D(
+      '<path d="M50 6C44-2 33 3 37 12q3 7 13 13 10-6 13-13c4-9-7-14-13-6z" fill="#e8526f"/><g transform="rotate(13 30 60)"><path d="M16 34h28q1 24-14 25Q15 58 16 34z" fill="#fff3e2"/><path d="M17 42h26q-1 16-13 17-12-1-13-17z" fill="#c8405f"/><path d="M28 58h4v22h8v5H20v-5h8z" fill="#fff3e2"/></g><g transform="rotate(-13 70 60)"><path d="M56 34h28q1 24-14 25-15-1-14-25z" fill="#fff3e2"/><path d="M57 42h26q-1 16-13 17-12-1-13-17z" fill="#c8405f"/><path d="M68 58h4v22h8v5H60v-5h8z" fill="#fff3e2"/></g><path d="M50 30v-5M43 32l-3-4M57 32l3-4" stroke="#f0b43c" stroke-width="3" stroke-linecap="round"/>',
+    ),
     chai: D(
       '<path d="M24 34h46l-5 48H29z" fill="#d99a62"/><path d="M22 26h50v10H22z" fill="#f6ead3"/><path d="M38 18q-6-6 0-12M52 18q-6-6 0-12" fill="none" stroke="#9fb9b4" stroke-width="4" stroke-linecap="round"/><path d="M27 52h40l-1 8H28z" fill="#f6ead3"/>',
     ),
@@ -354,23 +361,18 @@ function drawMonth() {
         const P = placeOf(k),
           b = shy ? {} : body(k),
           hurt = shy ? 0 : aches(k).length,
-          due =
-            !shy &&
-            k > T &&
-            C.next &&
-            !C.list.some((p) => p.start === k) &&
-            gap_(C.next, k) >= 0 &&
-            gap_(C.next, k) < C.lasts,
+          due = !shy && k > T && k === C.next,
+          first = !shy && began(k),
           said = [
             D_.heart && 'a heart',
             P?.[2],
-            b.flow && 'period',
+            first && 'period started',
             b.sick && 'sick day',
             hurt && pl(hurt, 'ache'),
             b.doc && 'doctor',
             due && 'period may be due',
           ].filter(Boolean);
-        return `<button id="j${k}" class="${k === T ? 't' : ''}${k === cur && spread() ? ' sel' : ''}${P ? ' at' : ''}" ${P ? `style="--k:${P[1]}"` : ''} data-a="leaf" data-v="${k}" ${k > T ? 'disabled' : ''} aria-label="${pretty(k)}${said.length ? ', ' + said.join(', ') : ''}"><b>${dt(k).getDate()}</b>${D_.heart ? `<span class="hrt">${heartSvg}</span>` : ''}${st ? sv(st.i) : state(k) === 'lit' ? sv('lantern') : ''}${D_.mood ? phase(D_.mood - 1).replace('<svg', '<svg class="m"') : ''}<span class="tiny">${b.flow ? `<i style="color:#d8405e">${dropSvg}</i>` : due ? `<i class="due">${dropSvg}</i>` : ''}${b.sick || hurt ? `<i style="color:#e08a4c">${patchSvg}</i>` : ''}${b.doc ? `<i style="color:#2f8f7d">${docSvg}</i>` : ''}</span></button>`;
+        return `<button id="j${k}" class="${k === T ? 't' : ''}${k === cur && spread() ? ' sel' : ''}${P ? ' at' : ''}" ${P ? `style="--k:${P[1]}"` : ''} data-a="leaf" data-v="${k}" ${k > T ? 'disabled' : ''} aria-label="${pretty(k)}${said.length ? ', ' + said.join(', ') : ''}"><b>${dt(k).getDate()}</b>${D_.heart ? `<span class="hrt">${heartSvg}</span>` : ''}${st ? sv(st.i) : state(k) === 'lit' ? sv('lantern') : ''}${D_.mood ? phase(D_.mood - 1).replace('<svg', '<svg class="m"') : ''}<span class="tiny">${first ? `<i style="color:#d8405e">${dropSvg}</i>` : due ? `<i class="due">${dropSvg}</i>` : ''}${b.sick || hurt ? `<i style="color:#e08a4c">${patchSvg}</i>` : ''}${b.doc ? `<i style="color:#2f8f7d">${docSvg}</i>` : ''}</span></button>`;
       })
       .join('')}</div>`,
   );

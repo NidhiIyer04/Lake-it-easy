@@ -18,8 +18,7 @@ const ACHES = {
   legs: 'Legs and knees',
   feet: 'Feet',
 };
-const HURT = ['', 'a little', 'some', 'a lot'],
-  FLOW = ['None', 'Spotting', 'Light', 'Medium', 'Heavy'];
+const HURT = ['', 'a little', 'some', 'a lot'];
 const body = (k) => S.body[k] || {},
   aches = (k) => Object.entries(body(k).pain || {}).filter(([p, n]) => ACHES[p] && n > 0 && n < 4),
   placeOf = (k) => SPENT[day(k).where];
@@ -28,7 +27,7 @@ function editBody(k, f) {
   f(b);
   for (const p in b.pain) if (!b.pain[p]) delete b.pain[p];
   if (b.pain && !Object.keys(b.pain).length) delete b.pain;
-  for (const n of ['flow', 'sick', 'doc', 'note']) if (!b[n]) delete b[n];
+  for (const n of ['period', 'sick', 'doc', 'note']) if (!b[n]) delete b[n];
   return put('body', k, Object.keys(b).length ? b : null);
 }
 const heartSvg =
@@ -43,7 +42,7 @@ const heartSvg =
 const marks = (where) => {
   const d = day(cur),
     n = [
-      body(cur).flow && 'period',
+      began(cur) && 'period started',
       body(cur).sick && 'sick day',
       aches(cur).length && pl(aches(cur).length, 'ache'),
       body(cur).doc && 'doctor',
@@ -60,35 +59,27 @@ const marks = (where) => {
     )}<a class="where" id="${where}-body" style="--k:#e5718d" href="#body">${n.length ? cap(n.join(', ')) : 'Body log'}</a>`;
 };
 
-/* ---------- periods and cycles, worked out from the days marked ---------- */
-/* A period is a run of marked days with gaps of no more than two. Spotting alone doesn't start one. */
+/* ---------- cycles, worked out from the days a period started ---------- */
+/* Days logged by the first version had a flow instead; the first of a run counts as the start. */
+const began = (k) =>
+  !!body(k).period || (body(k).flow > 0 && ![1, 2, 3].some((n) => body(add(k, -n)).flow > 0));
 const cycles = () =>
   count('cycles', () => {
-    const P = [];
-    for (const k of Object.keys(S.body)
-      .filter((k) => body(k).flow > 0)
-      .sort()) {
-      const p = P.at(-1);
-      if (p && gap_(p.end, k) <= 3) {
-        p.end = k;
-        p.real ||= body(k).flow > 1;
-      } else P.push({ start: k, end: k, real: body(k).flow > 1 });
-    }
-    const L = P.filter((p) => p.real).map((p) => ({ ...p, days: gap_(p.start, p.end) + 1 }));
+    const L = Object.keys(S.body)
+      .filter(began)
+      .sort()
+      .map((start) => ({ start }));
     L.forEach((p, i) => (p.gap = L[i + 1] ? gap_(p.start, L[i + 1].start) : 0));
-    // a gap this long or short is more likely a period that wasn't logged
+    // a gap this long or short is more likely a start that wasn't logged
     const known = L.filter((p) => p.gap >= 18 && p.gap <= 50).slice(-8),
-      mean = (a) => Math.round(a.reduce((x, y) => x + y, 0) / a.length),
       gaps = known.map((p) => p.gap),
-      done = L.filter((p, i) => i < L.length - 1 || gap_(p.end, now()) > 2).slice(-8);
-    const long = gaps.length ? mean(gaps) : 0;
+      long = gaps.length ? Math.round(gaps.reduce((a, b) => a + b, 0) / gaps.length) : 0;
     return {
       list: L,
       known,
       long,
       low: Math.min(...gaps),
       high: Math.max(...gaps),
-      lasts: done.length ? mean(done.map((p) => p.days)) : 0,
       next: long ? add(L.at(-1).start, long) : '',
       at: L.length ? gap_(L.at(-1).start, now()) + 1 : 0,
     };
@@ -102,29 +93,104 @@ function ringOf(C) {
       const a = ((i - 0.5) / n) * 6.2832 - 1.5708;
       return [(100 + Math.cos(a) * r).toFixed(1), (100 + Math.sin(a) * r).toFixed(1)];
     };
-  return `<svg class="ring" viewBox="0 0 200 200" role="img" aria-label="Day ${C.at} of a cycle that is usually ${n} days">${Array.from(
+  return `<svg class="ring" viewBox="0 0 200 200" role="img" aria-label="${since(C)}. A cycle is usually ${n} days">${Array.from(
     { length: n },
     (_, i) => {
       const [x, y] = p(i + 1, R),
-        on = i < C.lasts;
+        on = !i;
       return `<circle cx="${x}" cy="${y}" r="${on ? 6.5 : 4}" fill="${on ? '#ee6f86' : i + 1 <= C.at ? '#fff0dc' : '#ffffff40'}"/>`;
     },
   ).join(
     '',
-  )}${late ? '' : `<circle cx="${p(C.at, R)[0]}" cy="${p(C.at, R)[1]}" r="11" fill="none" stroke="#ffdf9e" stroke-width="3"/>`}<text x="100" y="100" text-anchor="middle" font-family="Gowun Batang,serif" font-size="34" fill="currentColor">Day ${C.at}</text><text x="100" y="124" text-anchor="middle" font-family="Gowun Dodum,sans-serif" font-size="14" fill="currentColor" opacity=".85">${late ? `${pl(C.at - n, 'day')} past usual` : `of about ${n}`}</text></svg>`;
+  )}${late ? '' : `<circle cx="${p(C.at, R)[0]}" cy="${p(C.at, R)[1]}" r="11" fill="none" stroke="#ffdf9e" stroke-width="3"/>`}<text x="100" y="100" text-anchor="middle" font-family="Gowun Batang,serif" font-size="44" fill="currentColor">${C.at - 1}</text><text x="100" y="124" text-anchor="middle" font-family="Gowun Dodum,sans-serif" font-size="14" fill="currentColor" opacity=".85">${C.at === 2 ? 'day' : 'days'} since it started</text></svg>`;
 }
+/* where each ache sits on the drawing: [across, down, width, height] */
+const SPOTS = {
+  head: [[70, 24, 20, 14]],
+  neck: [
+    [49, 91, 13, 10],
+    [70, 80, 10, 9],
+    [91, 91, 13, 10],
+  ],
+  chest: [[70, 106, 17, 11]],
+  arms: [
+    [34, 131, 11, 20],
+    [106, 131, 11, 20],
+  ],
+  tummy: [[70, 133, 18, 13]],
+  hips: [
+    [50, 162, 12, 11],
+    [90, 162, 12, 11],
+  ],
+  legs: [
+    [57, 208, 11, 22],
+    [83, 208, 11, 22],
+  ],
+  feet: [
+    [55, 258, 14, 9],
+    [85, 258, 14, 9],
+  ],
+  back: [[210, 107, 20, 15]],
+  low: [[210, 138, 18, 11]],
+};
 const person = () => {
   const P = body(cur).pain || {},
-    f = (k) => ['#f3d9cf', '#ffd07a', '#ff9f6b', '#e95d72'][P[k] || 0],
-    z = (k, d) => `<g data-a="ache" data-v="${k}" fill="${f(k)}">${d}</g>`;
-  return `<svg class="person" viewBox="0 0 250 270" aria-hidden="true">
-${z('arms', '<path d="M36 84q-14 34-16 72" stroke="' + f('arms') + '" stroke-width="15" stroke-linecap="round" fill="none"/><path d="M92 84q14 34 16 72" stroke="' + f('arms') + '" stroke-width="15" stroke-linecap="round" fill="none"/>')}
-${z('legs', '<path d="M52 168v70M76 168v70" stroke="' + f('legs') + '" stroke-width="19" stroke-linecap="round"/>')}
-${z('feet', '<ellipse cx="48" cy="254" rx="15" ry="8"/><ellipse cx="80" cy="254" rx="15" ry="8"/>')}
-${z('chest', '<path d="M38 76q26-10 52 0l-3 34H41z"/>')}${z('tummy', '<path d="M41 111h46l2 28H39z"/>')}${z('hips', '<path d="M39 140h50l3 24q-28 12-56 0z"/>')}
-${z('neck', '<path d="M57 54h14v12q14 2 24 12-31-9-62 0 10-10 24-12z"/>')}${z('head', '<circle cx="64" cy="34" r="23"/>')}
-<path d="M41 32q0-24 23-24t23 24q-10-3-14-12-12 12-32 12z" fill="#5b3f63"/><g fill="#5b3f63"><circle cx="56" cy="36" r="2"/><circle cx="72" cy="36" r="2"/></g><path d="M59 44q5 4 10 0" stroke="#5b3f63" stroke-width="2" fill="none" stroke-linecap="round"/>
-<g transform="translate(126 0)"><path d="M36 84q-14 34-16 72M92 84q14 34 16 72" stroke="#e6cbc4" stroke-width="15" stroke-linecap="round" fill="none"/><path d="M52 168v70M76 168v70" stroke="#e6cbc4" stroke-width="19" stroke-linecap="round"/><ellipse cx="48" cy="252" rx="13" ry="7" fill="#e6cbc4"/><ellipse cx="80" cy="252" rx="13" ry="7" fill="#e6cbc4"/><path d="M57 54h14v12q14 2 24 12-31-9-62 0 10-10 24-12z" fill="#e6cbc4"/>${z('back', '<path d="M36 78q28-12 56 0l-5 34H41z"/>')}${z('low', '<path d="M41 113h46l2 27H39z"/>')}<path d="M39 141h50l3 24q-28 12-56 0z" fill="#e6cbc4"/><circle cx="64" cy="34" r="23" fill="#5b3f63"/><path d="M50 48q-6 16-2 30 16 8 32 0 4-14-2-30z" fill="#5b3f63"/></g></svg>`;
+    skin = '#e6b395',
+    shade = '#d79f81',
+    hair = '#4b2f46',
+    top = '#c3b1f5',
+    trim = '#9f8be6',
+    // arms, legs and slippers are the same from both sides
+    limbs = `<path d="M50 92Q38 104 34 146" stroke="${skin}" stroke-width="12"/><path d="M90 92Q102 104 106 146" stroke="${skin}" stroke-width="12"/><path d="M58 176Q56 210 57 250" stroke="${skin}" stroke-width="16"/><path d="M82 176Q84 210 83 250" stroke="${skin}" stroke-width="16"/><path d="M57 234v14M83 234v14" stroke="#fff3e2" stroke-width="16.500" stroke-linecap="butt"/>`,
+    feet =
+      '<path d="M44 262q-2-15 13-15 11 0 11 15z M96 262q2-15-13-15-11 0-11 15z" fill="#f29aae"/>',
+    dress = (back) =>
+      `<path d="M47 146q23 8 46 0l7 34q-15 6-27 1l-3-11-3 11q-12 5-27-1z" fill="${trim}"/><path d="M56 82q14 9 28 0 13 2 20 11l-10 17-3-3 4 42q-25 9-50 0l4-42-3 3-10-17q7-9 20-11z" fill="${top}"/><path d="M36 93l10 17M104 93l-10 17" stroke="${trim}" stroke-width="3"/>${back ? '' : `<path d="M56 82q14 12 28 0" stroke="${trim}" stroke-width="3" fill="none"/><path d="M76 116a9 9 0 1 0 5 14 11 11 0 0 1-5-14z" fill="#fff3d0"/><circle cx="58" cy="106" r="1.800" fill="#fff3d0"/><circle cx="86" cy="138" r="1.800" fill="#fff3d0"/><circle cx="56" cy="138" r="1.300" fill="#fff3d0"/>`}`;
+  return `<svg class="person" viewBox="0 0 280 276" aria-hidden="true"><defs>${[
+    '#ffd07a',
+    '#ff935c',
+    '#f0405f',
+  ]
+    .map(
+      (c, i) =>
+        `<radialGradient id="ow${i + 1}"><stop offset=".15" stop-color="${c}"/><stop offset=".6" stop-color="${c}" stop-opacity=".75"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`,
+    )
+    .join(
+      '',
+    )}</defs><ellipse cx="70" cy="264" rx="40" ry="6" fill="#0b0723" opacity=".3"/><ellipse cx="210" cy="264" rx="40" ry="6" fill="#0b0723" opacity=".3"/>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M41 44q-6 34 4 44 25 9 50 0 10-10 4-44z" fill="${hair}"/>${limbs}<path d="M70 66v18" stroke="${shade}" stroke-width="13"/>${feet}${dress(false)}
+<circle cx="42" cy="50" r="5" fill="${shade}"/><circle cx="98" cy="50" r="5" fill="${shade}"/><path d="M43 42q0-25 27-25t27 25v6q-2 25-27 25T43 48z" fill="${skin}"/><path d="M39 52Q34 10 70 9t31 43q-6-6-7-17-12-2-20-11-9 12-27 12-1 10-8 16z" fill="${hair}"/><path d="M52 17q10-6 20-4" stroke="#7a5570" stroke-width="3"/>
+<path d="M53 50q4 4 9 0M78 50q4 4 9 0" stroke="${hair}" stroke-width="2.200"/><path d="M65 60q5 4.500 10 0" stroke="#a8574f" stroke-width="2.200"/><circle cx="51" cy="58" r="4.500" fill="#ef8f8a" opacity=".55"/><circle cx="89" cy="58" r="4.500" fill="#ef8f8a" opacity=".55"/><path d="M92 27l2.500 5 5.500.7-4 3.800 1 5.500-5-2.700-5 2.700 1-5.500-4-3.800 5.500-.7z" fill="#ffd98c"/>
+<g transform="translate(140 0)">${limbs}<path d="M70 66v18" stroke="${shade}" stroke-width="13"/>${feet}${dress(true)}<path d="M39 46Q36 9 70 9t31 37q3 24-5 36-26 9-52 0-8-12-5-36z" fill="${hair}"/><path d="M58 30q-6 24-2 46M70 26v52M82 30q6 24 2 46" stroke="#6a4763" stroke-width="2"/></g></g>${Object.entries(
+    SPOTS,
+  )
+    .map(
+      ([k, L]) =>
+        `<g data-a="ache" data-v="${k}">${L.map(([x, y, w, h]) => {
+          const n = P[k] || 0;
+          return `<ellipse cx="${x}" cy="${y}" rx="${w + 4}" ry="${h + 4}" fill="${n ? `url(#ow${n})` : '#fff'}" fill-opacity="${n ? 1 : 0}"/>${n ? '' : `<circle cx="${x}" cy="${y}" r="2.600" fill="#fff" opacity=".75"/>`}`;
+        }).join('')}</g>`,
+    )
+    .join('')}</svg>`;
+};
+/* every cycle so far, newest first, with how it compares to the usual one */
+const history_ = (C) => {
+  const L = C.list,
+    most = Math.max(C.at, ...L.map((p) => (p.gap <= 50 ? p.gap : 0)), 1);
+  return `<ol class="past">${L.map((p, i) => {
+    const on = i === L.length - 1,
+      n = on ? C.at - 1 : p.gap,
+      odd = !on && !C.known.includes(p),
+      far = n - C.long;
+    return `<li class="${on ? 'on' : ''}"><span>${short(p.start)}${p.start.slice(0, 4) === now().slice(0, 4) ? '' : ' ' + p.start.slice(0, 4)}</span><i style="width:${Math.max(4, Math.min(100, Math.round((n / most) * 100)))}%"></i><b>${n}</b><small>${on ? 'so far' : odd ? 'not counted' : !far ? 'usual' : `${Math.abs(far)} ${far > 0 ? 'longer' : 'shorter'}`}</small></li>`;
+  })
+    .reverse()
+    .slice(0, 12)
+    .join('')}</ol>`;
+};
+const since = (C) => {
+  const n = C.at - 1;
+  return n < 1 ? 'Your period started today' : `${pl(n, 'day')} since your last period started`;
 };
 VIEWS.body = () => {
   const T = now(),
@@ -153,7 +219,7 @@ VIEWS.body = () => {
       .sort()
       .reverse(),
     top = tally[0]?.[1].length || 1;
-  return `<div class="gtop"><div><h1>Body log</h1><p class="soft">All of it is optional. It stays with your lake, and never goes into a picture you share.</p></div><div class="daynav"><button data-a="move" data-v="-1" id="bp" aria-label="The day before">‹</button><b>${cur === T ? 'Today' : short(cur)}</b><button data-a="move" data-v="1" id="bn" aria-label="The day after" ${cur >= T ? 'disabled' : ''}>›</button></div></div>
+  return `<div class="gtop"><div><h1>Body log</h1><p class="soft">All of it is optional. It stays with your lake, and never goes into a picture you share.</p>${C.list.length ? `<p class="since"><b>${since(C)}</b>${C.long ? `<span>${C.at - 1 > C.long ? `${pl(C.at - 1 - C.long, 'day')} later than usual` : C.next <= T ? 'The next one could start any day' : `Next one around ${short(C.next)}, in ${pl(gap_(T, C.next), 'day')}`}</span>` : ''}</p>` : ''}</div><div class="daynav"><button data-a="move" data-v="-1" id="bp" aria-label="The day before">‹</button><b>${cur === T ? 'Today' : short(cur)}</b><button data-a="move" data-v="1" id="bn" aria-label="The day after" ${cur >= T ? 'disabled' : ''}>›</button></div></div>
   <div class="bodygrid"><section class="blog"><h2>Anything sore?</h2><p class="soft">Tap a place. Tap again for worse, and once more to clear it.</p><div class="who">${person()}<div class="aches">${Object.entries(
     ACHES,
   )
@@ -162,16 +228,24 @@ VIEWS.body = () => {
       return `<button id="ac-${k}" data-a="ache" data-v="${k}" data-n="${n}" aria-label="${t}${n ? ', ' + HURT[n] : ''}" aria-pressed="${n > 0}"><span>${t}</span><i></i><i></i><i></i></button>`;
     })
     .join('')}</div></div>
-  <h2>Period</h2><div class="flow" role="group" aria-label="Period">${FLOW.map(
-    (t, i) =>
-      `<button id="fl-${i}" data-a="flow" data-v="${i}" style="--z:${[14, 14, 19, 25, 31][i]}px" aria-pressed="${(b.flow || 0) === i}">${dropSvg}<span>${t}</span></button>`,
-  ).join('')}</div>
-  <h2>And also</h2><div class="also2"><button class="where" id="sick" style="--k:#8fb7ea" data-a="sick" aria-pressed="${!!b.sick}">Sick day</button><button class="where" id="doc" style="--k:#7fcab8" data-a="doc" aria-pressed="${!!b.doc}">${b.doc ? 'Saw ' + esc(b.doc) : 'Saw a doctor'}</button></div>${b.note ? `<p class="soft" style="margin-top:10px;white-space:pre-line">${esc(b.note)}</p>` : ''}</section>
+  <h2>And also</h2><div class="also2"><button class="where" id="period" style="--k:#ee6f86" data-a="period" aria-pressed="${began(cur)}">Period started</button><button class="where" id="sick" style="--k:#8fb7ea" data-a="sick" aria-pressed="${!!b.sick}">Sick day</button><button class="where" id="doc" style="--k:#7fcab8" data-a="doc" aria-pressed="${!!b.doc}">${b.doc ? 'Saw ' + esc(b.doc) : 'Saw a doctor'}</button></div>${b.note ? `<p class="soft" style="margin-top:10px;white-space:pre-line">${esc(b.note)}</p>` : ''}</section>
   <section class="bstat"><h2>Your cycle</h2>${
-    C.long
-      ? `<div class="cyc">${ringOf(C)}<dl><div><dt>Usually</dt><dd>${pl(C.long, 'day')}</dd>${C.known.length > 1 && C.low !== C.high ? `<span>between ${C.low} and ${C.high}</span>` : ''}</div><div><dt>Lasts</dt><dd>about ${pl(C.lasts, 'day')}</dd></div><div><dt>Next one</dt><dd>${C.next < T ? 'any day' : 'around ' + short(C.next)}</dd></div></dl></div><div class="bars" role="img" aria-label="The last cycles were ${C.known.map((p) => p.gap).join(', ')} days">${C.known.map((p) => `<div><b>${p.gap}</b><i style="height:${Math.round((p.gap / Math.max(...C.known.map((q) => q.gap))) * 84)}px"></i><span>${short(p.start)}</span></div>`).join('')}</div>`
-      : `<p class="soft">${C.list.length ? `One period so far, from ${short(C.list[0].start)}. After the next one I can show how long your cycle is.` : 'Mark two periods and this turns into your cycle: how long it is, how long it lasts and when the next may come. You can go back and fill in old dates too.'}</p>`
-  }
+    !C.list.length
+      ? '<p class="soft">Mark the day a period starts. After two of them this shows how long your cycle is and when the next may come.</p>'
+      : C.long
+        ? `<div class="cyc">${ringOf(C)}<dl><div><dt>Usual length</dt><dd>${pl(C.long, 'day')}</dd></div><div><dt>Shortest and longest</dt><dd>${C.low} and ${C.high}</dd></div><div><dt>Next one</dt><dd>${C.next < T ? 'any day' : 'around ' + short(C.next)}</dd>${C.low < C.high ? `<span>${short(add(C.list.at(-1).start, C.low))} to ${short(add(C.list.at(-1).start, C.high))}, going by your past ones</span>` : ''}</div></dl></div>`
+        : '<p class="soft">Mark one more start and this shows how long your cycle is.</p>'
+  }${
+    C.list.length
+      ? `<h3>Every cycle so far</h3>${history_(C)}<p class="soft">${
+          C.known.length > 2
+            ? C.high - C.low <= 7
+              ? `Your last ${C.known.length} stayed within ${pl(C.high - C.low, 'day')} of each other.`
+              : `Your last ${C.known.length} varied by up to ${C.high - C.low} days. If that’s new for you, it’s worth mentioning to a doctor.`
+            : 'The more starts you mark, the better the guess.'
+        }</p>`
+      : ''
+  }${btn('oldperiod', '', 'Add an earlier start date')}
   <h2>Aches, last three months</h2>${
     tally.length
       ? `<div class="tally">${tally.map(([p, ks]) => `<div><span>${ACHES[p]}</span><i style="width:${Math.round((ks.length / top) * 100)}%"></i><b>${ks.length}</b></div>`).join('')}</div>${habit ? `<p class="soft">${habit[1].filter(near).length} of ${habit[1].length} “${ACHES[habit[0]].toLowerCase()}” days were within a few days of a period starting.</p>` : ''}`
@@ -213,8 +287,12 @@ Object.assign(A, {
       b.pain[v] = ((b.pain[v] || 0) + 1) % 4;
     });
   },
-  flow(v) {
-    editBody(cur, (b) => (b.flow = b.flow === +v ? 0 : +v));
+  period() {
+    editBody(cur, (b) => {
+      const was = began(cur);
+      delete b.flow;
+      b.period = was ? 0 : 1;
+    });
   },
   sick() {
     editBody(cur, (b) => (b.sick = b.sick ? 0 : 1));
@@ -236,6 +314,13 @@ Object.assign(A, {
       ],
       (r) => editBody(k, (o) => Object.assign(o, { doc: r.doc || 'a doctor', note: r.note })),
       b.doc && (() => editBody(k, (o) => (o.doc = o.note = ''))),
+    );
+  },
+  oldperiod() {
+    form(
+      'When did it start?',
+      [['on', 'First day of the period', 'date', '', `required max="${now()}"`]],
+      (r) => DATE.test(r.on) && r.on <= now() && editBody(r.on, (b) => (b.period = 1)),
     );
   },
   quiet() {
