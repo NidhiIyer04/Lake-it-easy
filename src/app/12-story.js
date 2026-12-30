@@ -45,43 +45,18 @@ async function story(v) {
     g.restore();
   };
   if (v === 'tonight') {
-    frame(last);
     const p = pal(),
-      hh = 1180,
-      k = hh / cv.height,
-      w = Math.min(cv.width, 1080 / k),
-      x = Math.max(0, Math.min(cv.width - w, W * R * (mxp() > 0.5 ? 0.4 : 0.6) - w / 2)),
-      kk = 1080 / w,
-      h2 = cv.height * kk,
-      y0 = 1920 - h2 - 260;
-    g.fillStyle = p.s[0];
-    g.fillRect(0, 0, 1080, 1920);
-    if (p.st)
-      for (let i = 0; i < 150; i++) {
-        g.globalAlpha = 0.2 + hash('zs' + i) * 0.5;
-        g.fillStyle = '#fff6dc';
-        g.beginPath();
-        g.arc(hash('zx' + i) * 1080, hash('zy' + i) * (y0 + 80), 1 + hash('zr' + i) * 1.5, 0, 7);
-        g.fill();
-      }
-    g.globalAlpha = 1;
-    const t = document.createElement('canvas');
-    t.width = 1080;
-    t.height = Math.round(h2);
-    const q = t.getContext('2d');
-    q.drawImage(cv, x, 0, w, cv.height, 0, 0, 1080, h2);
-    q.globalCompositeOperation = 'destination-in';
-    const f = q.createLinearGradient(0, 0, 0, 170);
-    f.addColorStop(0, '#0000');
-    f.addColorStop(1, '#000');
-    q.fillStyle = f;
-    q.fillRect(0, 0, 1080, h2);
-    g.drawImage(t, 0, y0);
-    g.fillStyle = '#12333c';
-    g.fillRect(0, 1920 - 262, 1080, 262);
-    const ink = pal().st ? '#fff8e6' : '#143a43';
-    T(pretty(now()), 200, 72, undefined, ink);
-    T(placeName(), 270, 38, D, ink);
+      ink = p.st ? '#fff8ee' : '#24224f';
+    if (village) g.drawImage(village.picture(1080, 1920), 0, 0);
+    else {
+      const l = g.createLinearGradient(0, 0, 0, 1920);
+      p.s.forEach((q, i) => l.addColorStop(i / 3, q));
+      g.fillStyle = l;
+      g.fillRect(0, 0, 1080, 1920);
+    }
+    T(pretty(now()), 190, 72, undefined, ink);
+    T(placeName(), 256, 38, D, ink);
+    fitScene();
   } else {
     const l = g.createLinearGradient(0, 0, 0, 1920);
     ['#0b2430', '#17434e', '#3f7277', '#d9c79c'].forEach((q, i) =>
@@ -167,12 +142,53 @@ Object.assign(A, {
       ? 'Saved.'
       : 'It wasn’t saved. You can press and hold the picture instead.';
   },
+  sparkkind(v) {
+    sparkKind = v;
+    draw();
+    $('sparkt').focus();
+  },
+  sparkshelf(v) {
+    shelfOf = v;
+    draw();
+  },
+  addspark() {
+    const text = $('sparkt').value.trim();
+    if (!text) return $('sparkt').focus();
+    if (
+      put('sparks', id(), {
+        text,
+        kind: sparkKind,
+        src: $('sparks_').value.trim(),
+        date: cur,
+        at: Date.now(),
+      })
+    ) {
+      $('sparkt').value = $('sparks_').value = '';
+      toast('In the jar');
+    }
+  },
+  editspark(v) {
+    const q = S.sparks[v];
+    form(
+      'Edit this spark',
+      [
+        ['kind', 'What kind?', 'sel', q.kind, Object.entries(MINE).map(([k, [t]]) => [k, t])],
+        ['text', 'The spark', 'area', q.text],
+        ['src', 'Where, who or a link', 'text', q.src, 'maxlength="300"'],
+      ],
+      (r) => !!r.text && put('sparks', v, { ...q, ...r }),
+    );
+  },
   keepspark() {
     const k = now();
     if (!S.sparks[k] && put('sparks', k, { text: spark(k).t, kind: spark(k).k, date: k }))
-      toast('Kept in your drawer');
+      toast('In the jar');
   },
 });
-VIEWS.sparks = () =>
-  `<h1>Sparks I kept</h1>${Object.keys(S.sparks).length ? '' : '<p class="soft">Keep one some evening and it waits for you here.</p>'}${rows(vals(S.sparks, (a, b) => (a.date < b.date ? 1 : -1)).map((q) => [esc(q.text) + sub(KIND[q.kind] || ''), del('sparks', q.id)]))}`;
 PARENT.sparks = 'drawer';
+VIEWS.sparks = () => {
+  const all = jarful(),
+    has = Object.keys(MINE).filter((k) => all.some((q) => q.kind === k)),
+    list = shelfOf ? all.filter((q) => q.kind === shelfOf) : all;
+  return `<div class="jarhead"><div aria-hidden="true">${jarSvg(all.length)}</div><div><h1>The spark jar</h1><p class="soft">${all.length ? pl(all.length, 'spark') + '. Good company on a dull day, and good stories to tell.' : 'Things you learnt, rabbit holes, ideas, quotes. They land here from the Today page.'}</p></div></div>${has.length > 1 ? `<div class="chips"><button id="sh-all" data-a="sparkshelf" data-v="" aria-pressed="${!shelfOf}">All</button>${has.map((k) => `<button id="sh-${k}" data-a="sparkshelf" data-v="${k}" aria-pressed="${shelfOf === k}">${MINE[k][0]}</button>`).join('')}</div>` : ''}<ul class="sparklist">${list.map((q) => sparkItem(q, `<div><span class="soft sm">${pretty(q.date)}</span>${MINE[q.kind] ? btn('editspark', q.id, 'Edit') : ''}${del('sparks', q.id)}</div>`)).join('')}</ul><p><a class="go" href="#home" style="text-decoration:none">Add one from today</a></p>`;
+};

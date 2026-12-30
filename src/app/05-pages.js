@@ -131,6 +131,7 @@ const VIEWS = {
       ),
       B = vals(S.books, (a, b) => 0).filter((b) => inn(b.finished)),
       M = ks.filter((k) => day(k).mood),
+      K = jarful().filter((q) => inn(q.date) && MINE[q.kind]),
       best = M.filter((k) => day(k).mood === 5 && day(k).note)[0];
     const pm = yr ? '' : mshift(arg, -1),
       pn =
@@ -159,6 +160,13 @@ const VIEWS = {
   ${W.length || B.length ? `<section class="part"><h2>What you did and made</h2>${rows([...W.map((w) => [esc(w.text) + sub(pretty(w.date))]), ...B.map((b) => ['Finished <i>' + esc(b.title) + '</i>' + sub(esc(b.author))])])}</section>` : ''}
   ${G.length ? `<section class="part"><h2>Closer than you were</h2>${rows(G.map(([a, b]) => [esc(a) + sub(esc(b))]))}</section>` : ''}
   ${pick.length ? `<section class="part"><h2>In your words</h2>${pick.map((k) => `<blockquote class="quote">${esc(day(k).note)}<small>${pretty(k)}</small></blockquote>`).join('')}</section>` : ''}
+  ${
+    K.length
+      ? `<section class="part"><h2>What caught your mind</h2><ul class="sparklist">${K.slice(0, 6)
+          .map((q) => sparkItem(q))
+          .join('')}</ul></section>`
+      : ''
+  }
   ${M.length ? `<section class="part"><h2>How it felt</h2><p>${best ? 'You glowed on ' + pretty(best) + '. ' : ''}Most days were ${MOOD[+Object.entries(M.reduce((a, k) => ((a[day(k).mood] = (a[day(k).mood] || 0) + 1), a), {})).sort((a, b) => b[1] - a[1])[0][0] - 1].toLowerCase()}.</p></section>` : ''}
   <section class="part"><h2>${yr ? 'Carry one thing into ' + (+arg + 1) : 'For ' + mname(mshift(arg, 1))}</h2>${yr ? '' : `<p>${set().focus?.[mshift(arg, 1)] ? esc(set().focus[mshift(arg, 1)]) : 'Is there one thing you want to lean into?'}</p>${btn('focus', mshift(arg, 1), set().focus?.[mshift(arg, 1)] ? 'Change it' : 'Write it down')}`}${btn('story', arg, 'Make a picture for my story', 'go')}</section>`;
   },
@@ -200,7 +208,7 @@ const VIEWS = {
       ['days', 'days', 'Days', kept ? kept + ' kept so far' : 'Fill in any day'],
       ['books', 'books', 'Bookshelf', reading ? 'Reading ' + esc(reading.title) : 'Empty for now'],
       ['wins', 'rocket', 'Things I did', n('wins', 'thing', 'For bad days')],
-      ['sparks', 'star', 'Sparks', n('sparks', 'idea', 'Ideas I kept')],
+      ['sparks', 'star', 'Spark jar', n('sparks', 'spark', 'Things you found')],
       [
         'dates',
         'flower',
