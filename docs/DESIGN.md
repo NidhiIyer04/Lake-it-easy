@@ -1,6 +1,10 @@
 # Why it is the way it is
 
-Notes on the decisions behind Lantern lake, so I remember the reasons and not only the result.
+Notes on the decisions behind Wickmere, so I remember the reasons and not only the result.
+
+## The name
+
+A wick is the part of a lantern that burns, and mere is an old word for a lake.
 
 ## Where it started
 
@@ -24,6 +28,12 @@ I wanted one place for a whole year: habits, plans, books, goals and a journal. 
 
 **Books belong on a shelf.** Not in a table.
 
+**Every habit has its own colour.** One teal page got monotonous. Now each building is a small scene that is dark until it's done, and the ground below the lake changes with the hour.
+
+**The drawer opens onto other places.** Dawdle, Move, Watch and the post office began as separate pages I'd made. They don't share a theme on purpose: a hotel, a studio, a cinema and a post office should not look alike.
+
+**One thing at a time.** Move offers one session, Watch one film, the post office one letter to send today. Long lists are still there, just not first.
+
 ## Technical choices
 
 **No server.** Free to host, nothing to leak, and it works offline. The cost is that a lake lives on one device, so backups have to be easy.
@@ -31,6 +41,8 @@ I wanted one place for a whole year: habits, plans, books, goals and a journal. 
 **IndexedDB, one record per day.** The first version kept everything in one block of localStorage and rewrote all of it on every tap. Now a tap writes one small record, so five years of days save as fast as one.
 
 **No framework.** Most of the app is a canvas scene and a handful of short lists. There are no runtime dependencies at all.
+
+**The exercise figure is drawn from angles.** Each move is two poses. Joint angles are eased between them, so arms and legs never change length.
 
 **The planner is a small scoring function, not an AI model.** It is instant, free, private and can be tested.
 

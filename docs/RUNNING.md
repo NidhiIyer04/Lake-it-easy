@@ -15,6 +15,10 @@ Rolling back never touches anyone's days, which are in their browsers. If you ch
 
 Nothing, and nothing here can start charging. GitHub Pages, Actions and issues are free for public repositories, the address and its HTTPS certificate come with Pages, and the fonts are free to host. There is no server, database, email or paid API.
 
+## Changing the name or address
+
+The address is in `site.config.json`. Browsers keep saved data per address, so if the site ever moves, people need to save a backup file first and bring it in at the new one.
+
 ## Watching it
 
 - **Health** checks the live pages, their speed and the certificate every six hours, and opens an issue if something is wrong. GitHub emails you about new issues.
@@ -23,4 +27,4 @@ Nothing, and nothing here can start charging. GitHub Pages, Actions and issues a
 
 ## Search engines
 
-`robots.txt` only counts at the root of a domain, so on `github.io/lantern-lake/` search engines ignore it. Add the sitemap by hand in Google Search Console instead, which is free.
+`robots.txt` only counts at the root of a domain, so on `github.io/wickmere/` search engines ignore it. Add the sitemap by hand in Google Search Console instead, which is free.

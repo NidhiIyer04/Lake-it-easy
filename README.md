@@ -1,4 +1,4 @@
-# Lantern lake
+# Wickmere
 
 A quiet place to end the day. Habits, a planner, a journal, a bookshelf and a vision board, drawn as a village on a lake.
 
@@ -6,7 +6,7 @@ A quiet place to end the day. Habits, a planner, a journal, a bookshelf and a vi
 
 Each habit is a building. Tap it when you've done it, its windows light, and a lantern goes up. Say how the day felt, and the moon over the lake follows. Miss a week and you can fill it in later. Every day you keep adds a star, and at the end of the month the stars turn out to be something.
 
-**[Open it](https://nidhiiyer04.github.io/lantern-lake/)** · [Why it is the way it is](docs/DESIGN.md) · [Running and deploying it](docs/RUNNING.md)
+**[Open it](https://nidhiiyer04.github.io/wickmere/)** · [Why it is the way it is](docs/DESIGN.md) · [Running and deploying it](docs/RUNNING.md)
 
 ## Run it
 
@@ -34,14 +34,17 @@ The browser tests need `npx playwright install` once. To use the Chrome you alre
 
 There is no framework, no server and nothing third-party on the page. `scripts/build.mjs` joins `src/app/*.js` in number order, adds the styles and written pages, and writes a static site.
 
-| File                            | What's in it                                        |
-| ------------------------------- | --------------------------------------------------- |
-| `01-storage.js`                 | saving, backups and checking them                   |
-| `05-pages.js`, `06-progress.js` | what each page shows, and `render()`                |
-| `08-actions.js`                 | what every button does, and the routes              |
-| `10-sky.js`, `11-scene.js`      | the season, the weather and drawing the lake        |
-| `13-plan.js`                    | the energy planner: `fit()` decides what goes where |
-| `15-journal.js`                 | pages and stickers                                  |
+| File                                      | What's in it                                        |
+| ----------------------------------------- | --------------------------------------------------- |
+| `01-storage.js`                           | saving, backups and checking them                   |
+| `05-pages.js`, `06-progress.js`           | what each page shows, and `render()`                |
+| `08-actions.js`                           | what every button does, and the routes              |
+| `10-sky.js`, `11-scene.js`                | the season, the weather and drawing the lake        |
+| `13-plan.js`                              | the energy planner: `fit()` decides what goes where |
+| `15-journal.js`                           | pages and stickers                                  |
+| `18-rooms.js`                             | the drawer's four doors                             |
+| `19-move.js`, `20-watch.js`, `21-post.js` | three of the rooms                                  |
+| `src/dawdle/`                             | the hotel, downloaded only when opened              |
 
 A tap calls an action, which calls `put()`. That saves one record and asks for a redraw. `render()` rebuilds only the parts whose text changed.
 
