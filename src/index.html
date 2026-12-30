@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Wickmere</title>
+<title>Lake It Easy</title>
 <!-- head -->
 <!-- styles -->
 </head>
 <body>
-<noscript><p style="padding:24px">Wickmere needs JavaScript to draw the lake. <a href="about/">Read about it here.</a></p></noscript>
+<noscript><p style="padding:24px">Lake It Easy needs JavaScript to draw the lake. <a href="about/">Read about it here.</a></p></noscript>
 <p id="warn" role="status" hidden></p>
 <div id="home">
 <section id="stage" aria-label="Your village. Each building is a habit."><canvas id="lake" aria-hidden="true"></canvas>
@@ -16,8 +16,7 @@
 <ul id="did"></ul>
 <div id="feel" role="group" aria-labelledby="feelh" hidden><h2 id="feelh">Which moon was today?</h2><div id="moons"></div></div>
 </section>
-<nav id="dock" aria-label="Other rooms"></nav>
-<main id="log">
+<main id="log"><div class="sea">
 <div id="deep" aria-hidden="true"><svg class="surf" viewBox="0 0 1200 70" preserveAspectRatio="none"><path d="M0 34q75-30 150 0t150 0 150 0 150 0 150 0 150 0 150 0 150 0V70H0z" opacity=".35"/><path d="M0 46q100-26 200 0t200 0 200 0 200 0 200 0 200 0V70H0z"/></svg>
 <div class="rays"></div>
 <svg class="shoal" viewBox="0 0 260 90"><g><g transform="translate(40 30) scale(1)"><path d="M0 0q14-12 30 0-16 12-30 0zM-1 0l-10-7v14z"/></g><g transform="translate(92 16) scale(0.8)"><path d="M0 0q14-12 30 0-16 12-30 0zM-1 0l-10-7v14z"/></g><g transform="translate(100 50) scale(1.1)"><path d="M0 0q14-12 30 0-16 12-30 0zM-1 0l-10-7v14z"/></g><g transform="translate(158 34) scale(0.7)"><path d="M0 0q14-12 30 0-16 12-30 0zM-1 0l-10-7v14z"/></g><g transform="translate(170 64) scale(0.85)"><path d="M0 0q14-12 30 0-16 12-30 0zM-1 0l-10-7v14z"/></g></g></svg>
@@ -27,6 +26,7 @@
 <div class="desk">
 <div class="col">
 <div id="also" role="group" aria-label="More habits" hidden></div>
+<section id="mark" hidden><h2>What sort of day was it?</h2><div id="tmarks" class="marks" role="group" aria-label="Mark this day"></div></section>
 <section id="bottle" hidden><h2>Message in a bottle</h2><p>One line about the day. The lake keeps secrets.</p>
 <div id="paper"><label for="note" class="vh">One line about the day</label><textarea id="note" rows="2" placeholder="Dear lake, today…"></textarea><button id="proud" data-a="proud">I'm proud of this one</button></div></section>
 <section id="jar" hidden><div class="jartop"><div id="jarpic" aria-hidden="true"></div><div><h2>The spark jar</h2><p id="jarsay"></p></div></div>
@@ -36,13 +36,14 @@
 </div>
 <div id="extra"></div>
 </div>
-</main></div>
+</div></main></div>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><linearGradient id="foil" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#bfe3dc"/><stop offset=".28" stop-color="#f7d9e0"/><stop offset=".5" stop-color="#fdf3c9"/><stop offset=".72" stop-color="#c8d6f2"/><stop offset="1" stop-color="#d7efd6"/></linearGradient></svg>
 <main id="page" hidden style="padding-bottom:110px">
 <a id="back" href="#home">‹ Back to the lake</a>
+<section id="globe" hidden><div class="gyear"><button data-a="pyear" data-v="-1" id="py-" aria-label="The year before">‹</button><h2 id="pyname"></h2><button data-a="pyear" data-v="1" id="py+" aria-label="The year after">›</button></div><canvas id="planet" role="img" aria-label="A small planet with a flower for every day of the year. The same days are listed below."></canvas><div id="pcap" aria-live="polite"></div></section>
 <div id="view"></div>
-<section id="hello" class="st" hidden><form class="sheet" style="margin-top:14px"><h1 style="font-size:clamp(40px,12vw,64px)">Wick<i>mere</i></h1><p class="hand" style="margin-top:12px">A quiet place to end the day. Tap what you did, watch the lanterns go up, and see your year take shape.</p>
+<section id="hello" class="st" hidden><form class="sheet" style="margin-top:14px"><h1 style="font-size:clamp(40px,12vw,64px)">Lake It <i>Easy</i></h1><p class="hand" style="margin-top:12px">A quiet place to end the day. Tap what you did, watch the lanterns go up, and see your year take shape.</p>
 <h2 style="margin-top:30px">What should the lake call you?</h2><input id="hn" maxlength="30" autocomplete="given-name" aria-label="Your name" placeholder="Your name, or leave it blank">
 <h2 style="margin-top:32px">Build your village</h2><p class="hand2">Each thing you want to keep up is a building. Four is plenty, and you can rename them later.</p><div class="pick" id="hb1"></div>
 <h2 style="margin-top:32px">What are you hoping for?</h2><p class="hand2">These become windows on your vision board. Skip this if you'd rather wait.</p><div class="pick w" id="hb2"></div>
@@ -54,13 +55,14 @@
 <form class="quick" id="qf"><input id="qt" maxlength="120" placeholder="Add something for today" aria-label="Add something for today"><button class="link">Add</button></form>
 <div class="duo"><button class="link" id="nb" data-a="busy">Block out busy time</button><a class="link" href="#tangle" style="text-decoration:none">Untangle my head</a></div></div><div id="rest2"></div></section>
 <section id="tangle" class="st" hidden><div class="sheet"><h1 style="font-size:44px">Un<i>tangle</i></h1><svg id="knot" viewBox="0 0 400 210" aria-hidden="true"><path id="ka"/><path id="kp"/><path id="kc"/></svg><div id="pour"><p class="hand2" style="margin-bottom:8px">Pour it all out. Any order, any mess.</p><textarea id="mess" rows="6" aria-label="Everything on your mind" placeholder="call the bank and finish the report, also what if I mess up the interview…"></textarea><button class="go" id="ug" data-a="untangle" style="margin-top:18px">Pull the threads apart</button></div><div id="pieces"></div></div></section>
-<section id="leaf" class="st" hidden><div class="nav2" style="margin:0"><button data-a="move" data-v="-1" id="lp" aria-label="The day before">‹</button><button class="link" id="dec1" data-a="deco">Stickers</button><button data-a="move" data-v="1" id="ln" aria-label="The day after">›</button></div><div class="sheet" id="sh1"><h1 id="jd"></h1><p class="hand2" id="js"></p><textarea id="jnote" aria-label="Write about this day" placeholder="Dear lake…"></textarea><div class="did" id="jdid"></div><div class="lay"></div></div></section>
+<section id="leaf" class="st" hidden><div class="nav2" style="margin:0"><button data-a="move" data-v="-1" id="lp" aria-label="The day before">‹</button><button class="link" id="dec1" data-a="deco">Stickers</button><button data-a="move" data-v="1" id="ln" aria-label="The day after">›</button></div><div class="sheet" id="sh1"><h1 id="jd"></h1><p class="hand2" id="js"></p><textarea id="jnote" aria-label="Write about this day" placeholder="Dear lake…"></textarea><div id="jmarks" class="marks" role="group" aria-label="Mark this day"></div><div class="did" id="jdid"></div><div class="lay"></div></div></section>
 <section id="month" class="st" hidden><div class="nav2" style="margin:0"><button id="mp" data-a="cal" data-v="-1" aria-label="Earlier month">‹</button><button class="link" id="dec2" data-a="deco">Stickers</button><button id="mn" data-a="cal" data-v="1" aria-label="Later month">›</button></div><div class="sheet" id="sh2"><div id="jm"></div><div class="lay"></div></div><div id="under"></div></section>
 <div class="tray" id="tray" hidden><div class="tb" id="tb"></div><div class="sts" id="sts"></div></div>
 
 </main>
 <main id="room" hidden><a id="rback" href="#drawer">‹ Drawer</a><div id="inroom"></div></main>
-<nav id="bar" aria-label="Places"><div><a href="#home" data-a="log">Today</a><a href="#plan">Plan</a><a href="#journal">Journal</a><a href="#progress">Garden</a><a href="#vision">Wishes</a></div></nav>
+<nav id="dock" aria-label="Other rooms"></nav>
+<nav id="bar" aria-label="Places"><div><b id="brand" aria-hidden="true">Lake It <i>Easy</i></b><a href="#home" data-a="log"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18q4-7 9-7t9 7M7 13V7l5-4 5 4v6M11 11V8h2v3M2 21h20"/></svg>Today</a><a href="#plan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11H5zM14 6l5 8h-5M3 17h18l-3 4H6z"/></svg>Plan</a><a href="#journal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6q-4-3-9-2v14q5-1 9 2 4-3 9-2V4q-5-1-9 2zM12 6v14"/></svg>Journal</a><a href="#progress"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-9M12 18q-5 0-6-4 5 0 6 4zM12 17q5-1 6-5-5 0-6 5z"/><circle cx="12" cy="7" r="2"/><path d="M12 5q-1-3 0-3t0 3M14 7q3-1 3 0t-3 0M12 9q1 3 0 3t0-3M10 7q-3 1-3 0t3 0"/></svg>Garden</a><a href="#vision"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V10a7 7 0 0 1 14 0v11zM12 3v18M5 12h14"/></svg>Wishes</a></div></nav>
 <a id="chest" href="#drawer" aria-label="Open the drawer"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="shut" d="M4 4h16v15H4zM4 9h16M4 14h16M10.500 6.500h3M10.500 11.500h3M10.500 16.500h3M6.500 19v2M17.500 19v2"/><path class="open" d="M6 6l12 12M18 6L6 18"/></svg></a>
 <dialog id="dlg" aria-labelledby="dt"><div style="display:flex;justify-content:space-between;gap:16px"><h2 id="dt"></h2><button class="link" id="dx" data-a="close" style="flex:none">Close</button></div><div id="db"></div></dialog>
 <div id="toast" role="status" hidden></div>

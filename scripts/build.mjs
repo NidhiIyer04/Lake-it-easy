@@ -47,7 +47,7 @@ if (artifact) {
   write(
     'index.html',
     shell
-      .replace('<title>Wickmere</title>', '<title>Wickmere</title>')
+      .replace('<title>Lake It Easy</title>', '<title>Lake It Easy</title>')
       .replace('<!-- head -->\n', () => read('src/artifact-head.html'))
       .replace('<!-- styles -->\n', () => `<style>${css}</style>\n`)
       .replace(/<noscript>.*?<\/noscript>\n|<!-- links -->/gs, '')
@@ -121,7 +121,7 @@ function site() {
   ].join('; ');
 
   const faq = JSON.parse(read('src/faq.json'));
-  const title = 'Wickmere: a calm habit tracker and evening journal';
+  const title = 'Lake It Easy: a calm habit tracker and evening journal';
   const about =
     'Tap what you did, watch the lanterns go up, and see your year take shape. A free habit tracker, planner and journal with no account.';
   const ld = (o) =>
@@ -129,7 +129,7 @@ function site() {
   const app = {
     '@context': 'https://schema.org',
     '@type': 'WebApplication',
-    name: 'Wickmere',
+    name: 'Lake It Easy',
     url,
     description: about,
     applicationCategory: 'LifestyleApplication',
@@ -158,7 +158,7 @@ function site() {
 <link rel="apple-touch-icon" href="${up}apple-touch-icon.png">
 <link rel="manifest" href="${up}manifest.webmanifest">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Wickmere">
+<meta property="og:site_name" content="Lake It Easy">
 <meta property="og:title" content="${t}">
 <meta property="og:description" content="${d}">
 <meta property="og:url" content="${url}${path}">
@@ -176,7 +176,7 @@ function site() {
   write(
     'index.html',
     shell
-      .replace('<title>Wickmere</title>', `<title>${title}</title>`)
+      .replace('<title>Lake It Easy</title>', `<title>${title}</title>`)
       .replace(
         '<!-- head -->\n',
         () =>
@@ -212,11 +212,11 @@ function site() {
     write(
       lost ? '404.html' : `${name}/index.html`,
       layout
-        .replace('{{title}}', `${t} · Wickmere`)
+        .replace('{{title}}', `${t} · Lake It Easy`)
         .replace(
           '{{head}}',
           () =>
-            head(lost ? '' : `${name}/`, `${t} · Wickmere`, d, up) +
+            head(lost ? '' : `${name}/`, `${t} · Lake It Easy`, d, up) +
             (lost ? '<meta name="robots" content="noindex">\n' : '') +
             `<link rel="stylesheet" href="${up}${files.css}">\n` +
             extra,
@@ -229,15 +229,15 @@ function site() {
   page(
     'about',
     'About',
-    'What Wickmere is, how it works, and answers to common questions about this free, private habit tracker and journal.',
+    'What Lake It Easy is, how it works, and answers to common questions about this free, private habit tracker and journal.',
     ld(questions),
   );
   page(
     'privacy',
     'Privacy',
-    'Your days stay in your own browser. What Wickmere stores, what it never sees, and how to erase it.',
+    'Your days stay in your own browser. What Lake It Easy stores, what it never sees, and how to erase it.',
   );
-  page('terms', 'Terms', 'The terms for using Wickmere.');
+  page('terms', 'Terms', 'The terms for using Lake It Easy.');
   page('404', 'Page not found', 'This page does not exist.');
 
   const pages = ['', 'about/', 'privacy/', 'terms/'];
@@ -248,7 +248,7 @@ function site() {
   write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${url}sitemap.xml\n`);
   write(
     'llms.txt',
-    `# Wickmere\n\n> ${about}\n\n${faq.map(([q, a]) => `## ${q}\n\n${a}\n`).join('\n')}\n- [Open the app](${url})\n- [Source](${config.repo})\n`,
+    `# Lake It Easy\n\n> ${about}\n\n${faq.map(([q, a]) => `## ${q}\n\n${a}\n`).join('\n')}\n- [Open the app](${url})\n- [Source](${config.repo})\n`,
   );
   write('version.json', JSON.stringify({ commit, app: hash(js + css) }) + '\n');
 

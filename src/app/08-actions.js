@@ -415,7 +415,7 @@ const A = {
   },
   async savefile() {
     const blob = new Blob([JSON.stringify(S, null, 1)], { type: 'application/json' });
-    const said = await saveBlob(blob, 'wickmere-backup-' + now() + '.json');
+    const said = await saveBlob(blob, 'lake-it-easy-backup-' + now() + '.json');
     if (said) A.backedup();
     toast(said ? 'Backup saved' : 'It couldn’t be saved here. Copy a backup instead.');
   },

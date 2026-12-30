@@ -97,7 +97,7 @@ const GROUND = {
   night: ['#1f1946', '#15112f', '#c3b9e6', '#3d3576'],
   dusk: ['#40265a', '#2d1a42', '#e0c3dc', '#664181'],
   dawn: ['#4c5590', '#363d6d', '#dbe0f7', '#6e77b5'],
-  day: ['#24667a', '#184c5c', '#cfe9ee', '#43879a'],
+  day: ['#1f5d71', '#164553', '#cfe9ee', '#43879a'],
 };
 function tint() {
   const [bg, deep, soft, line] = ROOMS[view]?.[0] || GROUND[sky()],

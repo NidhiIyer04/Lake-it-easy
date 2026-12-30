@@ -152,6 +152,7 @@ function render() {
   if (isNew()) view = 'welcome';
   else if (view === 'welcome') view = 'home';
   $('bar').hidden = view === 'welcome';
+  html('dock', dock());
   const T = now(),
     hr = new Date().getHours(),
     home = view === 'home',
@@ -160,6 +161,7 @@ function render() {
     D = day(cur),
     ok = off || ready();
   $('home').hidden = !home;
+  $('dock').hidden = view === 'welcome' || !(home || roomy.matches);
   $('page').hidden = home || room;
   $('page').dataset.v = view;
   $('room').hidden = !room;
@@ -232,7 +234,6 @@ function render() {
     );
     placeSpots();
     $('feel').hidden = !ok;
-    html('dock', dock());
     html(
       'moons',
       MOOD.map(
@@ -240,7 +241,8 @@ function render() {
           `<button id="mo${i}" data-a="mood" data-v="${i + 1}" aria-pressed="${D.mood === i + 1}">${phase(i)}${m}</button>`,
       ).join(''),
     );
-    $('bottle').hidden = $('jar').hidden = !ok;
+    $('mark').hidden = $('bottle').hidden = $('jar').hidden = !ok;
+    html('tmarks', marks('tm'));
     if (ok) jar();
     if (!noteT && $('note').value !== (D.note || '')) $('note').value = D.note || '';
     $('proud').setAttribute('aria-pressed', !!S.wins['d' + cur]);
@@ -270,5 +272,6 @@ function render() {
     );
   tint();
   statics();
+  drawPlanet();
   scene();
 }

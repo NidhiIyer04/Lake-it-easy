@@ -151,5 +151,5 @@ test('a story picture can be saved', async ({ page }) => {
   await page.click('[data-a=story]:visible');
   const download = page.waitForEvent('download');
   await page.click('#sv');
-  expect((await download).suggestedFilename()).toBe('wickmere-2027-03.png');
+  expect((await download).suggestedFilename()).toBe('lake-it-easy-2027-03.png');
 });

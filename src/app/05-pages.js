@@ -40,6 +40,7 @@ const until = (k) => {
 };
 /* two small pictures only the drawer uses */
 const DRAWN = {
+  body: '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 88C18 64 8 47 14 31c6-15 28-15 36 3 8-18 30-18 36-3 6 16-4 33-36 57z" fill="#ee7f90"/><path d="M10 54h22l8-16 12 30 9-20 5 6h24" fill="none" stroke="#fff6e6" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></svg>',
   days: '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M14 22h72v66H14z" fill="#fffaf0" stroke="#23434a" stroke-width="3"/><path d="M14 22h72v18H14z" fill="#c96f55"/><path d="M32 12v18M68 12v18" stroke="#23434a" stroke-width="6" stroke-linecap="round"/><g fill="#8fb7ad"><circle cx="30" cy="54" r="6"/><circle cx="50" cy="54" r="6"/><circle cx="70" cy="54" r="6"/><circle cx="30" cy="74" r="6"/></g><circle cx="50" cy="74" r="7" fill="#f4b45f"/></svg>',
   jar: '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M30 20h40v10q14 6 14 20v28q0 12-12 12H28q-12 0-12-12V50q0-14 14-20z" fill="#cfe3dc"/><path d="M16 58h68v20q0 12-12 12H28q-12 0-12-12z" fill="#f4c56b"/><path d="M26 10h48v12H26z" fill="#c96f55"/><g fill="#e79a4c"><circle cx="34" cy="72" r="9"/><circle cx="56" cy="66" r="9"/><circle cx="68" cy="80" r="8"/></g></svg>',
 };
@@ -205,6 +206,7 @@ const VIEWS = {
         'Letters',
         opens(m) <= T ? 'One is waiting' : 'Next opens ' + until(opens(m)),
       ],
+      ['body', 'body', 'Body log', 'Aches, cycle, visits'],
       ['days', 'days', 'Days', kept ? kept + ' kept so far' : 'Fill in any day'],
       ['books', 'books', 'Bookshelf', reading ? 'Reading ' + esc(reading.title) : 'Empty for now'],
       ['wins', 'rocket', 'Little wins', n('wins', 'thing', 'For bad days')],
@@ -222,7 +224,7 @@ const VIEWS = {
     if (set().links?.length) D.push(['links', 'cons', 'My other corners', '']);
     return `<h1>The drawer</h1>${doors()}<div class="onchest" aria-hidden="true">${sv('teapot')}${sv('cat')}${sv('chai')}</div><div class="chest">${D.map(
       ([k, i, t, s], j) =>
-        `<a id="dr-${k}" style="--p:${['#f0b45a', '#5fa8a0', '#d9667a', '#7a68c4', '#8bb368', '#e98a5f', '#4f8fc4', '#c77bb0', '#d9a03f', '#5fa8a0'][j]}" href="#${k}"${j === 0 || (j === D.length - 1 && D.length % 2 === 0) ? ' class="wide"' : ''}><span class="slip">${DRAWN[i] || sv(i)}<span><b>${t}</b>${s ? `<small>${s}</small>` : ''}</span></span><i></i></a>`,
+        `<a id="dr-${k}" style="--p:${['#f0b45a', '#5fa8a0', '#d9667a', '#7a68c4', '#8bb368', '#e98a5f', '#4f8fc4', '#c77bb0', '#d9a03f', '#5fa8a0', '#b06fae'][j]}" href="#${k}"${j === 0 || (j === D.length - 1 && D.length % 2 === 0) ? ' class="wide"' : ''}><span class="slip">${DRAWN[i] || sv(i)}<span><b>${t}</b>${s ? `<small>${s}</small>` : ''}</span></span><i></i></a>`,
     ).join(
       '',
     )}</div><button class="calm" id="breathe-1" data-a="breathe">${sv('moon')}<span><b>Breathe with the moon</b><small>One quiet minute</small></span></button>`;

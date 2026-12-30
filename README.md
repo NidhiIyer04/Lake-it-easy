@@ -1,4 +1,4 @@
-# Wickmere
+# Lake It Easy
 
 A quiet place to end the day. Habits, a planner, a journal, a bookshelf and a vision board, drawn as a village on a lake.
 
@@ -6,7 +6,7 @@ A quiet place to end the day. Habits, a planner, a journal, a bookshelf and a vi
 
 Each habit is a building. Tap it when you've done it, its windows light, and a lantern goes up. Say how the day felt, and the moon over the lake follows. Miss a week and you can fill it in later. Every day you keep adds a star, and at the end of the month the stars turn out to be something.
 
-**[Open it](https://nidhiiyer04.github.io/wickmere/)** · [Why it is the way it is](docs/DESIGN.md) · [Running and deploying it](docs/RUNNING.md)
+**[Open it](https://nidhiiyer04.github.io/Lake-it-easy/)** · [Why it is the way it is](docs/DESIGN.md) · [Running and deploying it](docs/RUNNING.md)
 
 ## Run it
 

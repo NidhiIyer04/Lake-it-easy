@@ -1,6 +1,6 @@
 # Why it is the way it is
 
-Notes on the decisions behind Wickmere, so I remember the reasons and not only the result.
+Notes on the decisions behind Lake It Easy, so I remember the reasons and not only the result.
 
 ## The name
 
@@ -34,7 +34,17 @@ I wanted one place for a whole year: habits, plans, books, goals and a journal. 
 
 **Below the village is under the lake.** The notes used to sit on a flat colour, as if the page had run out. Now you scroll under the water, with weed at the bottom and a shoal going past, and the day's line is a message in a bottle.
 
+**Calm beats detailed.** For one evening every surface had texture: streaked rock, a white waterfall, sharp reflections. Each looked good alone and together they shouted. Now the hill, the water and the sky stay quiet and only the windows you light are bright.
+
+**Sharp beats smooth.** The first 3D version dropped its resolution when a phone was slow, and phones in battery saver looked blurry. It now drops frames instead. The scene drifts, so nobody misses them.
+
 **Progress is a garden.** It was rows of dots, which looked like a report. Each day is a flower: how tall it grew is how much got done, and its colour is how the day felt. A rest is a mushroom. A missed day is grass, which gardens are mostly made of. Each habit is a pot that fills out.
+
+**The year is a planet.** A month fits in a meadow, but a year didn't. So a path winds round a small planet, one step for each day, and what grew that day stands beside it. The cat stands on today.
+
+**The body log keeps to itself.** Aches, periods, sick days and doctor's visits sit in their own store, apart from the days. The calendar can hide them, no shared picture includes them, and the cycle dates are shown as guesses, because that is what they are.
+
+**A laptop is not a big phone.** Wide screens get a rail on the left, the village beside the desk, and a journal that lies open with the month on one page and the day on the other.
 
 **The names are on signs.** Labels floated over the buildings and never looked right, so they became painted boards in the scene. The real buttons are still there for keyboards and screen readers.
 

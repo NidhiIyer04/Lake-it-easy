@@ -33,6 +33,7 @@ test('every view passes', async ({ page }) => {
     'plan',
     'tangle',
     'journal',
+    'body',
     'page',
     'progress',
     'vision',
@@ -61,7 +62,7 @@ test('the lake and the garden pass at every hour', async ({ page }) => {
   await openLake(page);
   for (const hour of ['07', '12', '17']) {
     await page.clock.setFixedTime(`2027-03-04T${hour}:30:00+05:30`);
-    for (const view of ['home', 'progress']) {
+    for (const view of ['home', 'progress', 'body', 'journal']) {
       await page.goto(`./#${view}`);
       await page.reload();
       await page.clock.runFor(1000);

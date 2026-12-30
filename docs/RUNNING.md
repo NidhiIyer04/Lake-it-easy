@@ -27,4 +27,4 @@ The address is in `site.config.json`. Browsers keep saved data per address, so i
 
 ## Search engines
 
-`robots.txt` only counts at the root of a domain, so on `github.io/wickmere/` search engines ignore it. Add the sitemap by hand in Google Search Console instead, which is free.
+`robots.txt` only counts at the root of a domain, so on `github.io/Lake-it-easy/` search engines ignore it. Add the sitemap by hand in Google Search Console instead, which is free.
