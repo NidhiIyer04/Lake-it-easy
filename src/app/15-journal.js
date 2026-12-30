@@ -137,23 +137,28 @@ let deco = false,
 const pkey = () => (view === 'journal' ? 'm-' + cal : 'd-' + cur),
   stick = (k) => S.journal[k]?.st || [];
 function lay_(root, k) {
+  const deco_ = deco && k === pkey();
   const L = root.querySelector('.lay'),
     h = stick(k)
       .map(
         (q, i) =>
-          `<div class="stk ${deco && sel === i ? 'on' : ''} ${fresh_ === i ? 'new' : ''}" data-i="${i}" style="left:${q.x * 100}%;top:${(q.y * 100).toFixed(2)}cqw;--s:${q.s};--r:${q.r}deg" ${deco ? `role="button" aria-label="Sticker"` : 'aria-hidden="true"'}>${sv(q.i)}</div>`,
+          `<div class="stk ${deco_ && sel === i ? 'on' : ''} ${fresh_ === i ? 'new' : ''}" data-i="${i}" style="left:${q.x * 100}%;top:${(q.y * 100).toFixed(2)}cqw;--s:${q.s};--r:${q.r}deg" ${deco_ ? `role="button" aria-label="Sticker"` : 'aria-hidden="true"'}>${sv(q.i)}</div>`,
       )
       .join('');
   if (L._h !== h && !hold) {
     L._h = h;
     L.innerHTML = h;
   }
-  root.classList.toggle('dec', deco);
+  root.classList.toggle('dec', deco_);
 }
 function tray() {
   const on = deco && (view === 'journal' || view === 'page');
   $('tray').hidden = !on;
-  for (const i of ['dec1', 'dec2']) $(i).textContent = deco ? 'Done' : 'Stickers';
+  for (const [i, v] of [
+    ['dec1', 'page'],
+    ['dec2', 'journal'],
+  ])
+    $(i).textContent = deco && view === v ? 'Done' : 'Stickers';
   $('page').style.paddingBottom = on ? '290px' : '110px';
   $('toast').style.bottom = on ? '232px' : '';
   if (!on) return;
@@ -207,6 +212,11 @@ for (const i of ['sh1', 'sh2']) {
   const sh = $(i);
   sh.addEventListener('pointerdown', (e) => {
     if (!deco) return;
+    const mine = i === 'sh1' ? 'page' : 'journal';
+    if (view !== mine) {
+      view = mine;
+      sel = -1;
+    }
     const s = e.target.closest('.stk');
     if (!s) {
       if (sel >= 0 && !e.target.closest('textarea')) {
@@ -316,15 +326,20 @@ function drawLeaf() {
         )
         .join(''),
   );
-  lay_($('sh1'), pkey());
+  html('jmarks', marks('jm'));
+  lay_($('sh1'), 'd-' + cur);
 }
 const grow_ = () => {
   const n = $('jnote');
   n.style.height = 'auto';
   n.style.height = Math.max(192, n.scrollHeight) + 'px';
 };
+/* on a wide screen the month and the day lie open side by side, like a notebook */
+const spread = () => roomy.matches && (view === 'journal' || view === 'page');
 function drawMonth() {
-  const T = now(),
+  const shy = !!set().quiet,
+    C = cycles(),
+    T = now(),
     ks = mdays(cal),
     L = opens(cal);
   $('mn').disabled = cal >= T.slice(0, 7);
@@ -336,14 +351,42 @@ function drawMonth() {
             .filter((q) => !/^t\d$/.test(q.i))
             .at(-1),
           D_ = day(k);
-        return `<button id="j${k}" class="${k === T ? 't' : ''}" data-a="leaf" data-v="${k}" ${k > T ? 'disabled' : ''} aria-label="${pretty(k)}">${dt(k).getDate()}${st ? sv(st.i) : state(k) === 'lit' ? sv('lantern') : ''}${D_.mood ? phase(D_.mood - 1).replace('<svg', '<svg class="m"') : ''}</button>`;
+        const P = placeOf(k),
+          b = shy ? {} : body(k),
+          hurt = shy ? 0 : aches(k).length,
+          due =
+            !shy &&
+            k > T &&
+            C.next &&
+            !C.list.some((p) => p.start === k) &&
+            gap_(C.next, k) >= 0 &&
+            gap_(C.next, k) < C.lasts,
+          said = [
+            D_.heart && 'a heart',
+            P?.[2],
+            b.flow && 'period',
+            b.sick && 'sick day',
+            hurt && pl(hurt, 'ache'),
+            b.doc && 'doctor',
+            due && 'period may be due',
+          ].filter(Boolean);
+        return `<button id="j${k}" class="${k === T ? 't' : ''}${k === cur && spread() ? ' sel' : ''}${P ? ' at' : ''}" ${P ? `style="--k:${P[1]}"` : ''} data-a="leaf" data-v="${k}" ${k > T ? 'disabled' : ''} aria-label="${pretty(k)}${said.length ? ', ' + said.join(', ') : ''}"><b>${dt(k).getDate()}</b>${D_.heart ? `<span class="hrt">${heartSvg}</span>` : ''}${st ? sv(st.i) : state(k) === 'lit' ? sv('lantern') : ''}${D_.mood ? phase(D_.mood - 1).replace('<svg', '<svg class="m"') : ''}<span class="tiny">${b.flow ? `<i style="color:#d8405e">${dropSvg}</i>` : due ? `<i class="due">${dropSvg}</i>` : ''}${b.sick || hurt ? `<i style="color:#e08a4c">${patchSvg}</i>` : ''}${b.doc ? `<i style="color:#2f8f7d">${docSvg}</i>` : ''}</span></button>`;
       })
       .join('')}</div>`,
   );
-  lay_($('sh2'), pkey());
+  lay_($('sh2'), 'm-' + cal);
+  const n = (f) => ks.filter(f).length,
+    sum = [
+      [n((k) => day(k).heart), 'heart', '#ee6f86'],
+      ...Object.entries(SPENT).map(([w, [t, c]]) => [
+        n((k) => day(k).where === w),
+        t.toLowerCase(),
+        c,
+      ]),
+    ].filter((x) => x[0]);
   html(
     'under',
-    `<div class="duo" style="margin-top:22px">${L <= T ? btn('letter', cal, 'Open ' + mname(cal) + '’s letter') : `<a class="link" href="#letters" style="text-decoration:none">${mname(cal)}’s letter opens ${until(L)}</a>`}<a class="link" href="#days" style="text-decoration:none">Fill in a whole week</a></div>`,
+    `<div class="legend">${sum.map(([x, t, c]) => `<span style="--k:${c}"><b>${x}</b> ${t === 'heart' && x > 1 ? 'hearts' : t}</span>`).join('')}<a class="link" href="#body">Body log and cycle</a>${Object.keys(S.body).length ? btn('quiet', '', shy ? 'Show body notes here' : 'Hide body notes here') : ''}</div><div class="duo" style="margin-top:22px">${L <= T ? btn('letter', cal, 'Open ' + mname(cal) + '’s letter') : `<a class="link" href="#letters" style="text-decoration:none">${mname(cal)}’s letter opens ${until(L)}</a>`}<a class="link" href="#days" style="text-decoration:none">Fill in a whole week</a></div>`,
   );
 }
 Object.assign(A, {
@@ -528,8 +571,10 @@ Object.assign(A, {
       edit(now(), (d) => (d.note = (d.note ? d.note.trimEnd() + '\n' : '') + x.t));
     else toast('Gone with the water', () => put('journal', '_tangle', old));
   },
-  deco() {
-    deco = !deco;
+  deco(v, b) {
+    const mine = b.id === 'dec1' ? 'page' : 'journal';
+    deco = view !== mine || !deco;
+    view = mine;
     sel = -1;
     fresh_ = -1;
     draw();
@@ -610,10 +655,21 @@ const ST = {
   page: ['leaf', drawLeaf],
   journal: ['month', drawMonth],
 };
+let turned = '';
 function statics() {
-  for (const k in ST) $(ST[k][0]).hidden = view !== k;
+  const both = spread();
+  for (const k in ST)
+    $(ST[k][0]).hidden = !(view === k || (both && (k === 'journal' || k === 'page')));
+  $('page').classList.toggle('spread', both);
   if (ST[view]) {
-    if (off || ready()) ST[view][1]();
+    if (off || ready()) {
+      if (both) {
+        if (view === 'page' && turned !== cur) cal = cur.slice(0, 7);
+        turned = cur;
+        drawMonth();
+        drawLeaf();
+      } else ST[view][1]();
+    }
   } else deco = false;
   tray();
 }

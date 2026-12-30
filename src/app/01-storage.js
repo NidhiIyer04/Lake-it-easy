@@ -12,6 +12,7 @@ const NAMES = [
     'journal',
     'sparks',
     'jobs',
+    'body',
   ],
   S = {};
 for (const n of NAMES) S[n] = {};
@@ -214,7 +215,7 @@ if (tabs)
 /* A backup is a file from outside, so nothing in it is trusted. Numbers have to be numbers,
    dates have to be dates, and a record missing what the pages need is left out. */
 const NUMBERS = new Set(
-  'order target tinyTarget amt limit page pages mood at min need mins tmins from to bed en ea bookGoal x y s r n m f'.split(
+  'order target tinyTarget amt limit page pages mood at min need mins tmins from to bed en ea bookGoal x y s r n m f flow sick heart quiet'.split(
     ' ',
   ),
 );
@@ -224,6 +225,7 @@ const DATE = /^\d{4}-\d\d-\d\d$/,
   ID = /^[\w.:@+~-]{1,120}$/;
 const NEEDS = {
   days: (v, k) => DATE.test(k),
+  body: (v, k) => DATE.test(k),
   habits: (v) => typeof v.name === 'string',
   books: (v) => typeof v.title === 'string',
   goals: (v) => typeof v.title === 'string' && (!v.steps || Array.isArray(v.steps)),
@@ -240,7 +242,8 @@ function tidy(v, name, depth = 0) {
   if (v && typeof v === 'object') {
     const o = {};
     for (const [k, x] of Object.entries(v))
-      if (ID.test(k) && k !== '__proto__') o[k] = name === 'h' ? +x || 0 : tidy(x, k, depth + 1);
+      if (ID.test(k) && k !== '__proto__')
+        o[k] = name === 'h' || name === 'pain' ? +x || 0 : tidy(x, k, depth + 1);
     return o;
   }
   if (NUMBERS.has(name)) return Number.isFinite(+v) ? +v : 0;
