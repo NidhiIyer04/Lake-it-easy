@@ -10,9 +10,7 @@ const hash = (s) => createHash('sha256').update(s).digest('hex').slice(0, 10);
 const artifact = process.argv.includes('--artifact');
 const out = artifact ? 'dist-artifact/' : 'dist/';
 const config = JSON.parse(read('site.config.json'));
-const url = (
-  process.env.SITE_URL || (config.domain ? `https://${config.domain}/` : config.url)
-).replace(/\/*$/, '/');
+const url = (process.env.SITE_URL || config.url).replace(/\/*$/, '/');
 
 rmSync(new URL(out, root), { recursive: true, force: true });
 mkdirSync(new URL(out, root), { recursive: true });
@@ -221,7 +219,6 @@ function site() {
     `# Lantern lake\n\n> ${about}\n\n${faq.map(([q, a]) => `## ${q}\n\n${a}\n`).join('\n')}\n- [Open the app](${url})\n- [Source](${config.repo})\n`,
   );
   write('version.json', JSON.stringify({ commit, app: hash(js + css) }) + '\n');
-  if (config.domain) write('CNAME', config.domain + '\n');
 
   const precache = [
     './',

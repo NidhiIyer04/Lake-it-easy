@@ -14,6 +14,8 @@ I wanted one place for a whole year: habits, plans, books, goals and a journal. 
 
 **Different every day.** The sky, weather, season and village change, so there is a reason to look. Pearl clouds replaced the northern lights after I came across a reel of nacreous clouds over Norway.
 
+**The moon is how the day felt.** Pick a mood and the moon over the lake becomes it: a thin crescent for heavy, full for glowing. Until then it is the real moon.
+
 **Something to look forward to.** Each day kept adds a star. At the end of the month they turn out to be a creature, and a letter tells you how the month went.
 
 **Plan around energy, not only time.** A free hour at 10 pm is not the same as a free hour at 10 am. The planner asks how much light you've got, then shrinks or leaves out what won't fit.
