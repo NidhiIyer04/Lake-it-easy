@@ -1,0 +1,46 @@
+name: Health
+
+# Looks at the live site a few times a day and opens an issue if something is wrong.
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+  pages: read
+
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Check the site
+        id: check
+        run: |
+          site=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .html_url) || { echo "Pages is not set up yet"; exit 0; }
+          site="${site%/}/"
+          problems=""
+          for path in "" about/ privacy/ terms/ sitemap.xml robots.txt og.jpg version.json; do
+            read -r code time < <(curl -sL --retry 3 --max-time 20 -o /dev/null -w '%{http_code} %{time_total}\n' "$site$path")
+            [ "$code" = 200 ] || problems+="- $site$path answered $code"$'\n'
+            awk "BEGIN { exit !($time > 5) }" && problems+="- $site$path took $time seconds"$'\n'
+          done
+          host=$(echo "$site" | cut -d/ -f3)
+          echo | openssl s_client -servername "$host" -connect "$host:443" 2>/dev/null | openssl x509 -noout -checkend 1209600 \
+            || problems+="- the certificate for $host runs out within two weeks"$'\n'
+          { echo "problems<<END"; echo "$problems"; echo "END"; } >> "$GITHUB_OUTPUT"
+      - name: Open an issue
+        if: steps.check.outputs.problems != ''
+        env:
+          PROBLEMS: ${{ steps.check.outputs.problems }}
+        run: |
+          title="The live site needs a look"
+          open=$(gh issue list -R "$GITHUB_REPOSITORY" --state open --search "\"$title\" in:title" --json number --jq '.[0].number')
+          if [ -n "$open" ]; then
+            gh issue comment "$open" -R "$GITHUB_REPOSITORY" --body "$PROBLEMS"
+          else
+            gh issue create -R "$GITHUB_REPOSITORY" --title "$title" --body "$PROBLEMS"
+          fi
