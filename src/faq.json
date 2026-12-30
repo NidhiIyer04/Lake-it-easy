@@ -1,0 +1,24 @@
+[
+  [
+    "What is Lantern lake?",
+    "Lantern lake is a free web app for ending the day calmly. It combines a habit tracker, a day planner, a journal, a bookshelf and a vision board, drawn as a village on a lake where each habit is a building."
+  ],
+  ["Is Lantern lake free?", "Yes. There is no paid version, no ads and no account to make."],
+  [
+    "Where is my data kept?",
+    "In your own browser, on your own device. Lantern lake has no server that stores your days, so nobody else can read them."
+  ],
+  [
+    "What happens if I miss a day?",
+    "Nothing bad. You can open any past day, or a whole week, and fill it in later. A day marked as rest never breaks a run."
+  ],
+  [
+    "Can I move my lake to another device?",
+    "Yes. In the drawer, open The lake and save a backup file. Open the app on the other device and bring that file in."
+  ],
+  ["Does it work offline?", "Yes. After your first visit, the app opens without a connection."],
+  [
+    "How does the planner work?",
+    "You say how much energy you have and when you want to stop. It places what is left at the times that suit it, shrinks things when time or energy is short, and leaves out what won't fit."
+  ]
+]
