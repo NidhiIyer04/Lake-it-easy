@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lantern lake</title>
+<!-- head -->
+<!-- styles -->
+</head>
+<body>
+<noscript><p style="padding:24px">Lantern lake needs JavaScript to draw the lake. <a href="about/">Read about it here.</a></p></noscript>
+<p id="warn" role="status" hidden></p>
+<div id="home">
+<header id="sky"><canvas id="lake" aria-label="A small village by a lake, one building for each habit. Tap a building to light it. The same choices are in the list below."></canvas><canvas id="shine" aria-hidden="true"></canvas><div id="top"><h1 id="hi">Hello</h1><p id="place" class="sm" style="margin-top:4px"></p></div></header>
+<main id="log">
+<div id="when"><button id="dp" data-a="move" data-v="-1" aria-label="The day before">‹</button><h2 id="dayh">Opening the lake…</h2><button id="dn" data-a="move" data-v="1" aria-label="The day after">›</button></div>
+<div class="duo" id="tools" style="justify-content:space-between;gap:4px 20px;margin:0 0 4px"></div>
+<ul id="did"></ul>
+<div id="feel" hidden><div class="bit"><h2 id="feelh">How did it feel?</h2><div id="moons"></div>
+<label for="note" class="soft">One line, if you have one</label><textarea id="note" rows="2" style="margin-top:6px;resize:vertical" placeholder="Anything at all"></textarea>
+<button class="word" id="proud" data-a="proud" style="font-size:19px;width:100%">I'm proud of this one</button></div></div>
+<div id="extra"></div>
+</main></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><linearGradient id="foil" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#bfe3dc"/><stop offset=".28" stop-color="#f7d9e0"/><stop offset=".5" stop-color="#fdf3c9"/><stop offset=".72" stop-color="#c8d6f2"/><stop offset="1" stop-color="#d7efd6"/></linearGradient></svg>
+<main id="page" hidden style="padding-bottom:110px">
+<a id="back" href="#home">‹ Back to the lake</a>
+<div id="view"></div>
+<section id="hello" class="st" hidden><form class="sheet" style="margin-top:14px"><h1 style="font-size:clamp(40px,12vw,64px)">Lantern<i> lake</i></h1><p class="hand" style="margin-top:12px">A quiet place to end the day. Tap what you did, watch the lanterns go up, and see your year take shape.</p>
+<h2 style="margin-top:30px">What should the lake call you?</h2><input id="hn" maxlength="30" autocomplete="given-name" aria-label="Your name" placeholder="Your name, or leave it blank">
+<h2 style="margin-top:32px">Build your village</h2><p class="hand2">Each thing you want to keep up is a building. Four is plenty, and you can rename them later.</p><div class="pick" id="hb1"></div>
+<h2 style="margin-top:32px">What are you hoping for?</h2><p class="hand2">These become windows on your vision board. Skip this if you'd rather wait.</p><div class="pick w" id="hb2"></div>
+<button class="go" id="bg_" style="margin-top:28px;max-width:none">Open my lake</button><p class="hand2" style="margin-top:14px">No account needed. Your lake stays private to you.</p><button type="button" class="link" id="hr_" data-a="restore" style="color:#23434a;text-decoration:underline">I have a backup</button><!-- links --></form></section>
+<section id="plan" class="st" hidden><div id="band"><svg id="hill" aria-hidden="true"></svg><h1 id="ph">Tonight</h1><p class="soft">Slide the boat to when you’re free</p>
+<div class="han" id="ht" role="slider" tabindex="0" aria-label="Stop by" aria-valuemin="300" aria-valuemax="1500"><svg viewBox="0 0 100 100" aria-hidden="true"><g class="o"><circle cx="50" cy="50" r="36"/></g><circle cx="50" cy="50" r="36" fill="#f7dca4"/><circle cx="38" cy="40" r="6" fill="#e4bf7f"/><circle cx="60" cy="58" r="9" fill="#e4bf7f"/><circle cx="58" cy="32" r="4" fill="#e4bf7f"/></svg></div>
+<div class="han" id="hf" role="slider" tabindex="0" aria-label="Free from" aria-valuemin="300" aria-valuemax="1500"><svg viewBox="0 0 100 100" aria-hidden="true" id="me"></svg></div></div>
+<div class="sheet"><h2 id="enq">How much light have you got?</h2><div id="lamps"></div><p id="sum" aria-live="polite"></p><div id="slots"></div>
+<form class="quick" id="qf"><input id="qt" maxlength="120" placeholder="Add something for today" aria-label="Add something for today"><button class="link">Add</button></form>
+<div class="duo"><button class="link" id="nb" data-a="busy">Block out busy time</button><a class="link" href="#tangle" style="text-decoration:none">Untangle my head</a></div></div><div id="rest2"></div></section>
+<section id="tangle" class="st" hidden><div class="sheet"><h1 style="font-size:44px">Un<i>tangle</i></h1><svg id="knot" viewBox="0 0 400 210" aria-hidden="true"><path id="ka"/><path id="kp"/><path id="kc"/></svg><div id="pour"><p class="hand2" style="margin-bottom:8px">Pour it all out. Any order, any mess.</p><textarea id="mess" rows="6" aria-label="Everything on your mind" placeholder="call the bank and finish the report, also what if I mess up the interview…"></textarea><button class="go" id="ug" data-a="untangle" style="margin-top:18px">Pull the threads apart</button></div><div id="pieces"></div></div></section>
+<section id="leaf" class="st" hidden><div class="nav2" style="margin:0"><button data-a="move" data-v="-1" id="lp" aria-label="The day before">‹</button><button class="link" id="dec1" data-a="deco">Stickers</button><button data-a="move" data-v="1" id="ln" aria-label="The day after">›</button></div><div class="sheet" id="sh1"><h1 id="jd"></h1><p class="hand2" id="js"></p><textarea id="jnote" aria-label="Write about this day" placeholder="Dear lake…"></textarea><div class="did" id="jdid"></div><div class="lay"></div></div></section>
+<section id="month" class="st" hidden><div class="nav2" style="margin:0"><button id="mp" data-a="cal" data-v="-1" aria-label="Earlier month">‹</button><button class="link" id="dec2" data-a="deco">Stickers</button><button id="mn" data-a="cal" data-v="1" aria-label="Later month">›</button></div><div class="sheet" id="sh2"><div id="jm"></div><div class="lay"></div></div><div id="under"></div></section>
+<div class="tray" id="tray" hidden><div class="tb" id="tb"></div><div class="sts" id="sts"></div></div>
+
+</main>
+<nav id="bar" aria-label="Places"><div><a href="#home" data-a="log">Today</a><a href="#plan">Plan</a><a href="#journal">Journal</a><a href="#progress">Progress</a><a href="#vision">Vision</a><a href="#drawer">Drawer</a></div></nav>
+<dialog id="dlg" aria-labelledby="dt"><div style="display:flex;justify-content:space-between;gap:16px"><h2 id="dt"></h2><button class="link" id="dx" data-a="close" style="flex:none">Close</button></div><div id="db"></div></dialog>
+<div id="toast" role="status" hidden></div>
+<!-- scripts -->
+</body>
+</html>
