@@ -167,6 +167,10 @@ test('nothing is wider than the screen', async ({ page }) => {
     'letters',
     'settings',
     'habits',
+    'move',
+    'watch',
+    'post',
+    'dawdle',
   ]) {
     await page.goto(`./#${view}`);
     const extra = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
@@ -199,5 +203,5 @@ test('a story picture can be saved', async ({ page }) => {
   await page.click('[data-a=story]:visible');
   const download = page.waitForEvent('download');
   await page.click('#sv');
-  expect((await download).suggestedFilename()).toBe('lantern-lake-2027-03.png');
+  expect((await download).suggestedFilename()).toBe('wickmere-2027-03.png');
 });

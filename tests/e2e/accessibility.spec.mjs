@@ -25,6 +25,7 @@ test('the welcome and the written pages pass', async ({ page }) => {
 
 test('every view passes', async ({ page }) => {
   test.slow();
+  const found = [];
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await openLake(page);
   for (const view of [
@@ -42,11 +43,16 @@ test('every view passes', async ({ page }) => {
     'settings',
     'habits',
     'money',
+    'move',
+    'watch',
+    'post',
+    'dawdle',
   ]) {
     await page.goto(`./#${view}`);
     await page.clock.runFor(1000);
-    expect(await scan(page), view).toEqual([]);
+    for (const p of await scan(page)) found.push(`${view}: ${p}`);
   }
+  expect(found).toEqual([]);
 });
 
 test('a day can be filled in with only a keyboard', async ({ page, isMobile }) => {
