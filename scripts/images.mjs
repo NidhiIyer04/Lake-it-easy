@@ -24,7 +24,7 @@ for (const id of ['care', 'make', 'quiet', 'people']) await page.click(`#hh-${id
 await page.click('#bg_');
 for (const id of ['study', 'read', 'care', 'quiet', 'people']) await page.click(`#h-${id}`);
 await page.addStyleTag({
-  content: `#stage{height:630px!important;min-height:0!important}#top{padding:0!important;top:40px!important;left:64px!important}#hi{font-size:76px!important}#place{font-size:27px!important}#when,#feel,#did,#bar,#chest,#toast{display:none!important}`,
+  content: `#stage{height:630px!important;min-height:0!important}#top{padding:0!important;top:40px!important;left:64px!important}#hi{font-size:76px!important}#place{font-size:27px!important}#when,#feel,#did,#bar,#chest,#dock,#toast{display:none!important}`,
 });
 await page.clock.runFor(4200);
 await page.evaluate(() => {

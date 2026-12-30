@@ -32,6 +32,14 @@ I wanted one place for a whole year: habits, plans, books, goals and a journal. 
 
 **Every hour has its own colours.** One teal page got monotonous. The scene and the page below it go from blue dawn to teal day, plum dusk and indigo night.
 
+**Below the village is under the lake.** The notes used to sit on a flat colour, as if the page had run out. Now you scroll under the water, with weed at the bottom and a shoal going past, and the day's line is a message in a bottle.
+
+**Progress is a garden.** It was rows of dots, which looked like a report. Each day is a flower: how tall it grew is how much got done, and its colour is how the day felt. A rest is a mushroom. A missed day is grass, which gardens are mostly made of. Each habit is a pot that fills out.
+
+**The names are on signs.** Labels floated over the buildings and never looked right, so they became painted boards in the scene. The real buttons are still there for keyboards and screen readers.
+
+**The greeting is allowed to be silly.** One line, different through the day, never about what wasn't done.
+
 **A jar for sparks.** Habits only record what I meant to do. The jar is for the rest: something learnt, a rabbit hole, an idea, a conversation, a quote. The month's letter reads some of them back.
 
 **The drawer opens onto other places.** Dawdle, Move, Watch and the post office began as separate pages I'd made. They don't share a theme on purpose: a hotel, a studio, a cinema and a post office should not look alike.

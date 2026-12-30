@@ -32,13 +32,14 @@ test('the moon over the lake grows with the mood, and is remembered for each day
   const seen = [];
   for (const mood of [0, 1, 2, 3, 4]) {
     await page.click(`#mo${mood}`);
+    await expect(page.locator(`#mo${mood}`)).toHaveAttribute('aria-pressed', 'true');
     seen.push(await onLake(page, 'moon'));
   }
   for (let i = 1; i < 5; i++) expect(seen[i], `mood ${i}`).toBeGreaterThan(seen[i - 1]);
   await page.click('#dp');
   await page.click('#mo0');
   await page.click('#dn');
-  expect(await onLake(page, 'moon')).toBe(seen[4]);
+  await expect.poll(() => onLake(page, 'moon')).toBe(seen[4]);
 });
 
 test('sliding the moon in the planner changes the stopping time and keeps it', async ({ page }) => {
@@ -66,7 +67,7 @@ test('a missed day can be filled in, and rest does not break a run', async ({ pa
   await openLake(page);
   await bringIn(page, JSON.stringify({ ...emptyBackup, days }));
   await page.goto('./#progress');
-  await expect(page.locator('.trio b').nth(1)).toHaveText('2');
+  await expect(page.locator('.gtop')).toContainText('2 in a row');
   await page.goto('./#home');
   await page.click('#dp');
   await page.click('#dp');

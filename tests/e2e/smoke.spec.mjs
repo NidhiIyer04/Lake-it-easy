@@ -19,7 +19,7 @@ test('every page opens', async ({ page }) => {
 
 test('every tab opens', async ({ page }) => {
   await openLake(page);
-  for (const tab of ['Plan', 'Journal', 'Progress', 'Vision', 'Today']) {
+  for (const tab of ['Plan', 'Journal', 'Garden', 'Wishes', 'Today']) {
     await page.locator('#bar').getByRole('link', { name: tab }).click();
     await expect(page.locator('h1:visible').first()).toBeVisible();
   }

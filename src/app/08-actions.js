@@ -55,6 +55,10 @@ const A = {
   close() {
     $('dlg').close();
   },
+  quip() {
+    nudge++;
+    $('place').textContent = hello();
+  },
   hab(v) {
     const h = habits().find((x) => x.id === v);
     if (!h) return;

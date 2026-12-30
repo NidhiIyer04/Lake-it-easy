@@ -12,18 +12,30 @@
 <p id="warn" role="status" hidden></p>
 <div id="home">
 <section id="stage" aria-label="Your village. Each building is a habit."><canvas id="lake" aria-hidden="true"></canvas>
-<header id="top"><h1 id="hi">Hello</h1><p id="place"></p><div id="when"><button id="dp" data-a="move" data-v="-1" aria-label="The day before">‹</button><h2 id="dayh">Opening…</h2><button id="dn" data-a="move" data-v="1" aria-label="The day after">›</button></div></header>
+<header id="top"><h1 id="hi">Hello</h1><button id="place" data-a="quip" type="button"></button><div id="when"><button id="dp" data-a="move" data-v="-1" aria-label="The day before">‹</button><h2 id="dayh">Opening…</h2><button id="dn" data-a="move" data-v="1" aria-label="The day after">›</button></div></header>
 <ul id="did"></ul>
-<div id="feel" role="group" aria-labelledby="feelh" hidden><h2 id="feelh">How did it feel?</h2><div id="moons"></div></div>
+<div id="feel" role="group" aria-labelledby="feelh" hidden><h2 id="feelh">Which moon was today?</h2><div id="moons"></div></div>
 </section>
+<nav id="dock" aria-label="Other rooms"></nav>
 <main id="log">
+<div id="deep" aria-hidden="true"><svg class="surf" viewBox="0 0 1200 70" preserveAspectRatio="none"><path d="M0 34q75-30 150 0t150 0 150 0 150 0 150 0 150 0 150 0 150 0V70H0z" opacity=".35"/><path d="M0 46q100-26 200 0t200 0 200 0 200 0 200 0 200 0V70H0z"/></svg>
+<div class="rays"></div>
+<svg class="shoal" viewBox="0 0 260 90"><g><g transform="translate(40 30) scale(1)"><path d="M0 0q14-12 30 0-16 12-30 0zM-1 0l-10-7v14z"/></g><g transform="translate(92 16) scale(0.8)"><path d="M0 0q14-12 30 0-16 12-30 0zM-1 0l-10-7v14z"/></g><g transform="translate(100 50) scale(1.1)"><path d="M0 0q14-12 30 0-16 12-30 0zM-1 0l-10-7v14z"/></g><g transform="translate(158 34) scale(0.7)"><path d="M0 0q14-12 30 0-16 12-30 0zM-1 0l-10-7v14z"/></g><g transform="translate(170 64) scale(0.85)"><path d="M0 0q14-12 30 0-16 12-30 0zM-1 0l-10-7v14z"/></g></g></svg>
+<svg class="shoal two" viewBox="0 0 260 90"><g><g transform="translate(40 40) scale(0.8)"><path d="M0 0q14-12 30 0-16 12-30 0zM-1 0l-10-7v14z"/></g><g transform="translate(96 26) scale(1)"><path d="M0 0q14-12 30 0-16 12-30 0zM-1 0l-10-7v14z"/></g><g transform="translate(130 58) scale(0.7)"><path d="M0 0q14-12 30 0-16 12-30 0zM-1 0l-10-7v14z"/></g></g></svg>
+<i class="bub" style="--x:6%;--s:12px;--d:0s"></i><i class="bub" style="--x:14%;--s:7px;--d:5s"></i><i class="bub" style="--x:52%;--s:9px;--d:9s"></i><i class="bub" style="--x:88%;--s:14px;--d:3s"></i><i class="bub" style="--x:94%;--s:8px;--d:12s"></i>
+<svg class="bed0" viewBox="0 0 390 220" preserveAspectRatio="xMidYMax meet"><path d="M0 220v-34q60-26 130-10t140 0 120-6v50z" fill="#0b0723" opacity=".35"/><path class="weed" style="--d:0s" d="M30 220q-14-38 0-75t0-75q10 45 6 75t4 75z" fill="#4c9a8c"/><path class="weed" style="--d:1s" d="M52 220q-14-26 0-52t0-52q10 31 6 52t4 52z" fill="#3a7d86"/><path class="weed" style="--d:2s" d="M352 220q-14-42 0-84t0-84q10 50 6 84t4 84z" fill="#4c9a8c"/><path class="weed" style="--d:0.6s" d="M330 220q-14-24 0-48t0-48q10 29 6 48t4 48z" fill="#6aa77f"/><path class="weed" style="--d:1.6s" d="M372 220q-14-28 0-55t0-55q10 33 6 55t4 55z" fill="#3a7d86"/><path d="M150 196l7-14 7 14 15 2-11 10 3 15-14-7-14 7 3-15-11-10z" fill="#ef9a7c"/><path d="M226 214q-4-26 20-26t20 26z" fill="#f6d8c6"/><path d="M246 213v-24M237 213l-6-20M255 213l6-20" stroke="#d9a08f" stroke-width="2"/></svg></div>
+<div class="desk">
+<div class="col">
 <div id="also" role="group" aria-label="More habits" hidden></div>
-<div id="paper" hidden><label for="note">One line, if you have one</label><textarea id="note" rows="2" placeholder="Anything at all"></textarea><button id="proud" data-a="proud">I'm proud of this one</button></div>
-<section id="jar" hidden><div id="jarpic" aria-hidden="true"></div><div><h2>Sparks</h2><p id="jarsay"></p></div>
+<section id="bottle" hidden><h2>Message in a bottle</h2><p>One line about the day. The lake keeps secrets.</p>
+<div id="paper"><label for="note" class="vh">One line about the day</label><textarea id="note" rows="2" placeholder="Dear lake, today…"></textarea><button id="proud" data-a="proud">I'm proud of this one</button></div></section>
+<section id="jar" hidden><div class="jartop"><div id="jarpic" aria-hidden="true"></div><div><h2>The spark jar</h2><p id="jarsay"></p></div></div>
 <div id="kinds" role="group" aria-label="What kind of spark?"></div>
-<label for="sparkt" id="sparkl"></label><textarea id="sparkt" rows="2" maxlength="2000"></textarea><input id="sparks_" type="text" maxlength="300">
-<button id="sparkgo" data-a="addspark">Drop it in the jar</button><ul id="jarlist"></ul></section>
+<div class="slip2"><label for="sparkt" id="sparkl"></label><textarea id="sparkt" rows="2" maxlength="2000"></textarea><input id="sparks_" type="text" maxlength="300"></div>
+<button id="sparkgo" data-a="addspark">Catch it</button><ul id="jarlist"></ul></section>
+</div>
 <div id="extra"></div>
+</div>
 </main></div>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><linearGradient id="foil" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#bfe3dc"/><stop offset=".28" stop-color="#f7d9e0"/><stop offset=".5" stop-color="#fdf3c9"/><stop offset=".72" stop-color="#c8d6f2"/><stop offset="1" stop-color="#d7efd6"/></linearGradient></svg>
@@ -48,7 +60,7 @@
 
 </main>
 <main id="room" hidden><a id="rback" href="#drawer">‹ Drawer</a><div id="inroom"></div></main>
-<nav id="bar" aria-label="Places"><div><a href="#home" data-a="log">Today</a><a href="#plan">Plan</a><a href="#journal">Journal</a><a href="#progress">Progress</a><a href="#vision">Vision</a></div></nav>
+<nav id="bar" aria-label="Places"><div><a href="#home" data-a="log">Today</a><a href="#plan">Plan</a><a href="#journal">Journal</a><a href="#progress">Garden</a><a href="#vision">Wishes</a></div></nav>
 <a id="chest" href="#drawer" aria-label="Open the drawer"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="shut" d="M4 4h16v15H4zM4 9h16M4 14h16M10.500 6.500h3M10.500 11.500h3M10.500 16.500h3M6.500 19v2M17.500 19v2"/><path class="open" d="M6 6l12 12M18 6L6 18"/></svg></a>
 <dialog id="dlg" aria-labelledby="dt"><div style="display:flex;justify-content:space-between;gap:16px"><h2 id="dt"></h2><button class="link" id="dx" data-a="close" style="flex:none">Close</button></div><div id="db"></div></dialog>
 <div id="toast" role="status" hidden></div>

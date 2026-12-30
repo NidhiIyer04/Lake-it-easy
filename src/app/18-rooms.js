@@ -44,6 +44,18 @@ const DOORS = [
     '<path d="M0 0h160v110H0z" fill="#bcd9ea"/><path d="M0 88h160v22H0z" fill="#8bb58a"/><path d="M52 100V48a26 26 0 0 1 52 0v52z" fill="#d6413f"/><path d="M52 60h52v6H52z" fill="#a82f35"/><path d="M62 42h32v7H62z" fill="#4d1418"/><path d="M66 74h24v16H66z" fill="#fff3dd"/><g transform="rotate(-12 124 40)"><path d="M104 28h42v27h-42z" fill="#fffaf0"/><path d="M104 28l21 15 21-15" fill="none" stroke="#1d3557" stroke-width="2.500"/></g>',
   ],
 ];
+// the same four, as small round signs beside the lake
+const CROP = {
+  dawdle: '30 14 100 96',
+  move: '38 14 96 96',
+  watch: '30 0 100 100',
+  post: '44 12 96 96',
+};
+const dock = () =>
+  DOORS.map(
+    ([k, t, , d]) =>
+      `<a id="dk-${k}" href="#${k}" aria-label="${t}" title="${t}"><svg viewBox="${CROP[k]}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${d}</svg><span aria-hidden="true">${t}</span></a>`,
+  ).join('');
 const doors = () =>
   `<div class="doors">${DOORS.map(([k, t, s, d]) => `<a id="door-${k}" href="#${k}"><svg viewBox="0 0 160 110" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${d}</svg><span><b>${t}</b><small>${s}</small></span></a>`).join('')}</div>`;
 

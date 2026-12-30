@@ -55,6 +55,22 @@ test('every view passes', async ({ page }) => {
   expect(found).toEqual([]);
 });
 
+test('the lake and the garden pass at every hour', async ({ page }) => {
+  test.slow();
+  const found = [];
+  await openLake(page);
+  for (const hour of ['07', '12', '17']) {
+    await page.clock.setFixedTime(`2027-03-04T${hour}:30:00+05:30`);
+    for (const view of ['home', 'progress']) {
+      await page.goto(`./#${view}`);
+      await page.reload();
+      await page.clock.runFor(1000);
+      for (const p of await scan(page)) found.push(`${hour} ${view}: ${p}`);
+    }
+  }
+  expect(found).toEqual([]);
+});
+
 test('a day can be filled in with only a keyboard', async ({ page, isMobile }) => {
   test.skip(isMobile, 'phones have no Tab key');
   await openLake(page);

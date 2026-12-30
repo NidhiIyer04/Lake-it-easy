@@ -90,10 +90,12 @@ const srcOf = (t) =>
 const jarSvg = (n) =>
   `<svg viewBox="0 0 90 112"><path d="M24 20h42v9q17 7 17 26v35q0 16-16 16H23Q7 106 7 90V55q0-19 17-26z" fill="#fff" opacity=".13"/><path d="M24 20h42v9q17 7 17 26v35q0 16-16 16H23Q7 106 7 90V55q0-19 17-26z" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2"/><rect x="20" y="8" width="50" height="13" rx="4" fill="#d9a878"/><path d="M15 58q0-15 12-20" stroke="#fff" stroke-opacity=".6" stroke-width="3" fill="none" stroke-linecap="round"/>${Array.from({ length: Math.min(24, n) }, (_, i) => `<g class="fly" style="--d:${(hash('fd' + i) * 5).toFixed(1)}s"><circle cx="${(18 + hash('fx' + i) * 54).toFixed(1)}" cy="${(44 + hash('fy' + i) * 54).toFixed(1)}" r="7" fill="#ffd98c" opacity=".28"/><circle cx="${(18 + hash('fx' + i) * 54).toFixed(1)}" cy="${(44 + hash('fy' + i) * 54).toFixed(1)}" r="2.500" fill="#fff0b8"/></g>`).join('')}</svg>`;
 const sparkItem = (q, more = '') =>
-  `<li><small>${kindName(q.kind)}</small><p>${esc(q.text)}</p>${q.src ? `<span>${srcOf(q.src)}</span>` : ''}${more}</li>`;
+  `<li class="k-${q.kind}"><small>${kindName(q.kind)}</small><p>${esc(q.text)}</p>${q.src ? `<span>${srcOf(q.src)}</span>` : ''}${more}</li>`;
+const sparkTools = (q, more = '') =>
+  `<div>${more}${btn('editspark', q.id, 'Edit')}${del('sparks', q.id)}</div>`;
 function jar() {
   const all = jarful(),
-    mine = all.filter((q) => q.date === cur && MINE[q.kind]);
+    mine = all.filter((q) => q.date === cur);
   html('jarpic', jarSvg(all.length));
   $('jarsay').textContent = mine.length
     ? pl(mine.length, 'spark') +
@@ -103,18 +105,18 @@ function jar() {
       ' in the jar'
     : all.length
       ? pl(all.length, 'spark') + ' in the jar'
-      : 'Learnt something? Fell down a rabbit hole? Keep it here.';
+      : 'Learnt something? Fell down a rabbit hole? Catch it before it flies off.';
   html(
     'kinds',
     Object.entries(MINE)
       .map(
         ([k, [t]]) =>
-          `<button id="sk_${k}" data-a="sparkkind" data-v="${k}" aria-pressed="${k === sparkKind}">${t}</button>`,
+          `<button id="sk_${k}" class="k-${k}" data-a="sparkkind" data-v="${k}" aria-pressed="${k === sparkKind}">${t}</button>`,
       )
       .join(''),
   );
   $('sparkl').textContent = MINE[sparkKind][1];
   $('sparks_').placeholder = MINE[sparkKind][2];
   $('sparks_').setAttribute('aria-label', MINE[sparkKind][2]);
-  html('jarlist', mine.map((q) => sparkItem(q)).join(''));
+  html('jarlist', mine.map((q) => sparkItem(q, sparkTools(q))).join(''));
 }

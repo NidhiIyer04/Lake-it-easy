@@ -174,14 +174,14 @@ const VIEWS = {
     const G = goals(),
       st = G.flatMap((g) => g.steps || []),
       d = st.filter((s) => s.d).length;
-    return `<h1>Where I’m going</h1><p class="soft">Every step brings the light up a little.${d ? ' ' + pl(d, 'step') + ' so far.' : ''}</p><div class="wins">${G.map(
+    return `<h1>Wishes</h1><p class="soft">Every step brings the light up a little.${d ? ' ' + pl(d, 'step') + ' so far.' : ''}</p><div class="wins">${G.map(
       (g) => {
         const n = (g.steps || []).find((s) => !s.d);
         return `<button id="g-${esc(g.id)}" data-a="goal" data-v="${esc(g.id)}">${win(g)}<b>${esc(g.title)}</b><span class="soft sm">${n ? 'Next: ' + esc(n.t[0].toLowerCase() + n.t.slice(1)).replace(/^i('|&#39;|\s)/, 'I$1') : (g.steps || []).length ? 'You’re here' : 'Add a first step'}</span></button>`;
       },
     ).join(
       '',
-    )}</div><p style="font:20px/1.5 var(--serif);margin-top:44px">You can only get better through action.</p>${btn('newgoal', 'x', 'Add another window')}`;
+    )}</div><p style="font:20px/1.5 var(--serif);margin-top:44px">You can only get better through action.</p>${btn('newgoal', 'x', 'Add another wish')}`;
   },
   goal() {
     const g = { id: arg, ...S.goals[arg] };
@@ -207,17 +207,17 @@ const VIEWS = {
       ],
       ['days', 'days', 'Days', kept ? kept + ' kept so far' : 'Fill in any day'],
       ['books', 'books', 'Bookshelf', reading ? 'Reading ' + esc(reading.title) : 'Empty for now'],
-      ['wins', 'rocket', 'Things I did', n('wins', 'thing', 'For bad days')],
+      ['wins', 'rocket', 'Little wins', n('wins', 'thing', 'For bad days')],
       ['sparks', 'star', 'Spark jar', n('sparks', 'spark', 'Things you found')],
       [
         'dates',
         'flower',
-        'Dates',
+        'Days to remember',
         next ? esc(next.title) + ', ' + until(next.date) : 'Birthdays, trips',
       ],
       ['money', 'jar', 'Money', spent ? rs(spent) + ' this month' : 'Nothing spent yet'],
       ['habits', 'lantern', 'My buildings', pl(habits().length, 'habit')],
-      ['settings', 'boat', 'The lake', 'Seasons, backups'],
+      ['settings', 'boat', 'Lake settings', 'Seasons, backups'],
     ];
     if (set().links?.length) D.push(['links', 'cons', 'My other corners', '']);
     return `<h1>The drawer</h1>${doors()}<div class="onchest" aria-hidden="true">${sv('teapot')}${sv('cat')}${sv('chai')}</div><div class="chest">${D.map(
@@ -231,12 +231,12 @@ const VIEWS = {
     return shelf();
   },
   wins() {
-    return `<h1>Things I did</h1><p class="soft">Read these on a bad day. They make good interview stories too.</p>${rows(vals(S.wins, (a, b) => (b.at || 0) - (a.at || 0)).map((w) => [esc(w.text) + sub(pretty(w.date)), del('wins', w.id)]))}<p>${btn('newwin', '', 'Add one')}</p>`;
+    return `<h1>Little wins</h1><p class="soft">Read these on a bad day. They make good interview stories too.</p>${rows(vals(S.wins, (a, b) => (b.at || 0) - (a.at || 0)).map((w) => [esc(w.text) + sub(pretty(w.date)), del('wins', w.id)]))}<p>${btn('newwin', '', 'Add one')}</p>`;
   },
   dates() {
     const T = now(),
       l = vals(S.dates, (a, b) => (a.date < b.date ? -1 : 1)).filter((d) => d.date >= T);
-    return `<h1>Dates</h1>${l.length ? '' : '<p class="soft">Birthdays, tests, trips.</p>'}${rows(l.map((d) => [esc(d.title) + sub(pretty(d.date) + ', ' + until(d.date)), del('dates', d.id)]))}<p>${btn('newdate', '', 'Add a date')}</p>`;
+    return `<h1>Days to remember</h1>${l.length ? '' : '<p class="soft">Birthdays, tests, trips.</p>'}${rows(l.map((d) => [esc(d.title) + sub(pretty(d.date) + ', ' + until(d.date)), del('dates', d.id)]))}<p>${btn('newdate', '', 'Add a date')}</p>`;
   },
   money() {
     const ym = now().slice(0, 7),
@@ -254,7 +254,7 @@ const VIEWS = {
   settings() {
     const f = (n, l, o, v) =>
       `<label for="o-${n}" class="soft" style="display:block;margin:20px 0 4px">${l}</label><select id="o-${n}" data-n="${n}">${o.map((k) => `<option value="${k}" ${k === v ? 'selected' : ''}>${k === 'auto' ? 'Let the lake decide' : cap(k)}</option>`).join('')}</select>`;
-    return `<h1>The lake</h1>${f('wx', 'Weather today', ['auto', ...WXS], set().wx?.k === now() ? set().wx.v : 'auto')}${f('season', 'Season', ['auto', ...SEASONS], set().season || 'auto')}${f('sky', 'Time of day', ['auto', ...HOURS], set().sky || 'auto')}${f('cur', 'Money', ['auto', ...MONEY], set().cur || 'auto')}<p style="display:flex;gap:4px 28px;flex-wrap:wrap;margin-top:20px">${btn('name', '', 'Change my name')}${btn('copy', '', 'Copy a backup')}${btn('savefile', '', 'Save a backup file')}${btn('restore', '', 'Bring in a backup')}</p><p class="soft sm" style="margin-top:14px">${local ? 'Your lake is kept in this browser, on this device, and nobody else can see it. Clearing the cache is fine, but clearing cookies and site data empties it. A backup file brings it all back.' : 'Your lake is kept in your Claude account, and only you can see it.'}</p>${local ? btn('empty', '', 'Empty this lake') : ''}`;
+    return `<h1>Lake settings</h1>${f('wx', 'Weather today', ['auto', ...WXS], set().wx?.k === now() ? set().wx.v : 'auto')}${f('season', 'Season', ['auto', ...SEASONS], set().season || 'auto')}${f('sky', 'Time of day', ['auto', ...HOURS], set().sky || 'auto')}${f('cur', 'Money', ['auto', ...MONEY], set().cur || 'auto')}<p style="display:flex;gap:4px 28px;flex-wrap:wrap;margin-top:20px">${btn('name', '', 'Change my name')}${btn('copy', '', 'Copy a backup')}${btn('savefile', '', 'Save a backup file')}${btn('restore', '', 'Bring in a backup')}</p><p class="soft sm" style="margin-top:14px">${local ? 'Your lake is kept in this browser, on this device, and nobody else can see it. Clearing the cache is fine, but clearing cookies and site data empties it. A backup file brings it all back.' : 'Your lake is kept in your Claude account, and only you can see it.'}</p>${local ? btn('empty', '', 'Empty this lake') : ''}`;
   },
 };
 const del = (c, i) =>

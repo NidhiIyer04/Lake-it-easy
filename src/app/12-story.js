@@ -172,9 +172,19 @@ Object.assign(A, {
     form(
       'Edit this spark',
       [
-        ['kind', 'What kind?', 'sel', q.kind, Object.entries(MINE).map(([k, [t]]) => [k, t])],
+        [
+          'kind',
+          'What kind?',
+          'sel',
+          q.kind,
+          [
+            ...(MINE[q.kind] ? [] : [[q.kind, KIND[q.kind] || 'From the lake']]),
+            ...Object.entries(MINE).map(([k, [t]]) => [k, t]),
+          ],
+        ],
         ['text', 'The spark', 'area', q.text],
-        ['src', 'Where, who or a link', 'text', q.src, 'maxlength="300"'],
+        ['src', 'Where, who or a link', 'text', q.src || '', 'maxlength="300"'],
+        ['date', 'Day', 'date', q.date, `required max="${now()}"`],
       ],
       (r) => !!r.text && put('sparks', v, { ...q, ...r }),
     );
@@ -190,5 +200,5 @@ VIEWS.sparks = () => {
   const all = jarful(),
     has = Object.keys(MINE).filter((k) => all.some((q) => q.kind === k)),
     list = shelfOf ? all.filter((q) => q.kind === shelfOf) : all;
-  return `<div class="jarhead"><div aria-hidden="true">${jarSvg(all.length)}</div><div><h1>The spark jar</h1><p class="soft">${all.length ? pl(all.length, 'spark') + '. Good company on a dull day, and good stories to tell.' : 'Things you learnt, rabbit holes, ideas, quotes. They land here from the Today page.'}</p></div></div>${has.length > 1 ? `<div class="chips"><button id="sh-all" data-a="sparkshelf" data-v="" aria-pressed="${!shelfOf}">All</button>${has.map((k) => `<button id="sh-${k}" data-a="sparkshelf" data-v="${k}" aria-pressed="${shelfOf === k}">${MINE[k][0]}</button>`).join('')}</div>` : ''}<ul class="sparklist">${list.map((q) => sparkItem(q, `<div><span class="soft sm">${pretty(q.date)}</span>${MINE[q.kind] ? btn('editspark', q.id, 'Edit') : ''}${del('sparks', q.id)}</div>`)).join('')}</ul><p><a class="go" href="#home" style="text-decoration:none">Add one from today</a></p>`;
+  return `<div class="jarhead"><div aria-hidden="true">${jarSvg(all.length)}</div><div><h1>The spark jar</h1><p class="soft">${all.length ? pl(all.length, 'spark') + '. Good company on a dull day, and good stories to tell.' : 'Things you learnt, rabbit holes, ideas, quotes. They land here from the Today page.'}</p></div></div>${has.length > 1 ? `<div class="chips"><button id="sh-all" data-a="sparkshelf" data-v="" aria-pressed="${!shelfOf}">All</button>${has.map((k) => `<button id="sh-${k}" class="k-${k}" data-a="sparkshelf" data-v="${k}" aria-pressed="${shelfOf === k}">${MINE[k][0]}</button>`).join('')}</div>` : ''}<ul class="sparklist">${list.map((q) => sparkItem(q, sparkTools(q, `<span class="soft sm">${pretty(q.date)}</span>`))).join('')}</ul><p><a class="go" href="#home" style="text-decoration:none">Add one from today</a></p>`;
 };

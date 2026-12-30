@@ -60,7 +60,7 @@ const kb = (pattern) =>
   globSync(pattern, { cwd: dist }).reduce((a, f) => a + statSync(dist + f).size / 1024, 0);
 for (const [pattern, limit] of [
   ['assets/app.*.js', 190],
-  ['assets/*.css', 46],
+  ['assets/*.css', 56],
   ['assets/village.*.js', 640],
   ['assets/fonts/*.woff2', 160],
   ['og.jpg', 150],
