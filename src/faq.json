@@ -1,12 +1,12 @@
 [
   [
-    "What is Lantern lake?",
-    "Lantern lake is a free web app for ending the day calmly. It combines a habit tracker, a day planner, a journal, a bookshelf and a vision board, drawn as a village on a lake where each habit is a building."
+    "What is Wickmere?",
+    "Wickmere is a free web app for ending the day calmly. It combines a habit tracker, a day planner, a journal, a bookshelf and a vision board, drawn as a village on a lake where each habit is a building."
   ],
-  ["Is Lantern lake free?", "Yes. There is no paid version, no ads and no account to make."],
+  ["Is Wickmere free?", "Yes. There is no paid version, no ads and no account to make."],
   [
     "Where is my data kept?",
-    "In your own browser, on your own device. Lantern lake has no server that stores your days, so nobody else can read them."
+    "In your own browser, on your own device. Wickmere has no server that stores your days, so nobody else can read them."
   ],
   [
     "What happens if I miss a day?",
@@ -17,6 +17,10 @@
     "Yes. Open the drawer in the top right corner, then The lake, and save a backup file. Open the app on the other device and bring that file in."
   ],
   ["Does it work offline?", "Yes. After your first visit, the app opens without a connection."],
+  [
+    "What else is in the drawer?",
+    "Four little rooms: Dawdle, a hotel of small games for nights when you would otherwise scroll; Move, one gentle session with a figure that shows each exercise; Watch, one thing to put on that suits your mood; and a post office that keeps job applications as letters."
+  ],
   [
     "How does the planner work?",
     "You say how much energy you have and when you want to stop. It places what is left at the times that suit it, shrinks things when time or energy is short, and leaves out what won't fit."

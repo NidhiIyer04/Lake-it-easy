@@ -1,0 +1,93 @@
+<div id="town">
+  <svg class="back" aria-hidden="true">
+    <defs>
+      <pattern id="st" width="260" height="220" patternUnits="userSpaceOnUse">
+        <g fill="#fff3dd">
+          <circle cx="30" cy="40" r="1.8" />
+          <circle cx="120" cy="18" r="1.2" />
+          <circle cx="204" cy="76" r="2" />
+          <circle cx="76" cy="130" r="1.3" />
+          <circle cx="236" cy="178" r="1.5" />
+          <circle cx="146" cy="196" r="1.8" />
+        </g>
+      </pattern>
+    </defs>
+    <rect width="100%" height="900" fill="url(#st)" opacity=".75" />
+  </svg>
+  <svg class="moon" viewBox="0 0 84 84" aria-hidden="true">
+    <circle cx="42" cy="42" r="38" fill="#fff3dd" />
+    <g fill="#f0d9b8">
+      <circle cx="28" cy="30" r="8" />
+      <circle cx="56" cy="24" r="4" />
+      <circle cx="54" cy="56" r="10" />
+      <circle cx="26" cy="58" r="4" />
+    </g>
+  </svg>
+  <header class="sign">
+    <h1>Dawdle</h1>
+    <p id="say"></p>
+    <div class="bar">
+      <button class="pill" id="bookb">Guest book</button><span class="pill" id="say2"></span>
+    </div>
+  </header>
+  <section id="hotel">
+    <svg class="roofs" viewBox="0 0 390 92" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 92V66l34-22h322l34 22v26z" fill="#c9506f" />
+      <path d="M0 78h390v14H0z" fill="#fff3dd" />
+      <path d="M252 44V12h52v32z" fill="#7a4fb0" />
+      <path d="M246 14l32-14 32 14z" fill="#e08a3c" />
+      <path d="M262 44v-8M294 44v-8" stroke="#2b1430" stroke-width="4" />
+      <path d="M96 44V22h26v22z" fill="#8a3a55" />
+      <path d="M92 18h34v7H92z" fill="#fff3dd" />
+      <g fill="#ffd35c">
+        <circle cx="60" cy="70" r="4" />
+        <circle cx="114" cy="70" r="4" />
+        <circle cx="168" cy="70" r="4" />
+        <circle cx="222" cy="70" r="4" />
+        <circle cx="276" cy="70" r="4" />
+        <circle cx="330" cy="70" r="4" />
+      </g>
+    </svg>
+    <div id="build">
+      <div class="shaft">
+        <button id="lift">
+          <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m7 10 5-5 5 5M7 14l5 5 5-5" /></svg
+          ><span id="left"></span>
+        </button>
+      </div>
+      <div id="rooms"></div>
+      <div class="lobby">
+        <svg viewBox="0 0 520 150" aria-hidden="true">
+          <path fill="#c9506f" d="M0 0h520v150H0z" />
+          <path fill="#fff3dd" d="M150 28h220v122H150z" />
+          <path fill="#7b2f58" d="M162 40h94v110h-94zM264 40h94v110h-94z" />
+          <path fill="#ffe7a8" d="M172 50h74v68h-74zM274 50h74v68h-74z" />
+          <circle cx="250" cy="128" r="4" fill="#ffd35c" />
+          <circle cx="270" cy="128" r="4" fill="#ffd35c" />
+          <path fill="#ffd35c" d="M130 0h260l22 34H108z" />
+          <path fill="#fff3dd" d="M160 0h40l-10 34h-42zM240 0h40v34h-40zM320 0h40l12 34h-42z" />
+          <g fill="#2f7d5e">
+            <circle cx="70" cy="92" r="34" />
+            <circle cx="450" cy="92" r="34" />
+          </g>
+          <g fill="#3d9670">
+            <circle cx="60" cy="82" r="15" />
+            <circle cx="440" cy="82" r="15" />
+          </g>
+          <path fill="#fff3dd" d="M50 118h40l-6 32H56zM430 118h40l-6 32h-28z" />
+        </svg>
+      </div>
+    </div>
+  </section>
+  <div class="street">
+    <p>
+      Everyone gets the same first round in each room tonight, so you can compare with friends. New
+      ones arrive at 5 in the morning.
+    </p>
+    <button class="pill y" id="tell">Copy tonight’s score</button>
+  </div>
+</div>
+<div id="play" role="dialog" aria-modal="true" hidden></div>
+<div id="book" role="dialog" aria-modal="true" aria-label="Guest book" hidden></div>
+<div id="toast" role="status" hidden></div>

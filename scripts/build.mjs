@@ -28,17 +28,24 @@ const source = readdirSync(new URL('src/app/', root))
   .join('\n');
 const js = transformSync(`{\n${source}\n}`, { minify: true, target: 'es2022' }).code;
 const shell = read('src/index.html');
+// Dawdle travels as one script: its page and styles as a string, then its code.
+const small = (s, loader) => transformSync(s, { loader, minify: true, target: 'es2022' }).code;
+const dawdle = `window.DAWDLE=${JSON.stringify({ page: `<style>${small(read('src/dawdle/dawdle.css'), 'css')}</style>${read('src/dawdle/dawdle.html')}` })};${small(read('src/dawdle/dawdle.js'), 'js')}`;
 
 if (artifact) {
   const css = transformSync(read('src/styles.css'), { loader: 'css', minify: true }).code;
   write(
     'index.html',
     shell
-      .replace('<title>Lantern lake</title>', '<title>Lantern lake 2027</title>')
+      .replace('<title>Wickmere</title>', '<title>Wickmere</title>')
       .replace('<!-- head -->\n', () => read('src/artifact-head.html'))
       .replace('<!-- styles -->\n', () => `<style>${css}</style>\n`)
       .replace(/<noscript>.*?<\/noscript>\n|<!-- links -->/gs, '')
-      .replace('<!-- scripts -->\n', () => `<script>${js}</script>\n`),
+      .replace(
+        '<!-- scripts -->\n',
+        () =>
+          `<script>${dawdle.replace(/<\/script/g, '<\\/script')}</script>\n<script>${js}</script>\n`,
+      ),
   );
 } else {
   site();
@@ -49,7 +56,11 @@ function site() {
     loader: 'css',
     minify: true,
   }).code;
-  const files = { js: `assets/app.${hash(js)}.js`, css: `assets/app.${hash(css)}.css` };
+  const files = {
+    js: `assets/app.${hash(js)}.js`,
+    dawdle: `assets/dawdle.${hash(dawdle)}.js`,
+    css: `assets/app.${hash(css)}.css`,
+  };
   let commit = process.env.GITHUB_SHA || '';
   if (!commit)
     try {
@@ -61,21 +72,24 @@ function site() {
     }
 
   write(files.js, js);
+  write(files.dawdle, dawdle);
   write(files.css, css);
   write('bundle.lint.js', source); // linted, never deployed
   cpSync(new URL('public/', root), new URL(out, root), { recursive: true });
-  for (const [pkg, name] of [
+  for (const [pkg, name, kind = ''] of [
     ['gowun-batang', 'gowun-batang-latin-400-normal'],
     ['gowun-dodum', 'gowun-dodum-latin-400-normal'],
     ['caprasimo', 'caprasimo-latin-400-normal'],
     ['gaegu', 'gaegu-latin-700-normal'],
+    ['limelight', 'limelight-latin-400-normal'],
+    ['gabarito', 'gabarito-latin-wght-normal', '-variable'],
   ]) {
     cpSync(
-      new URL(`node_modules/@fontsource/${pkg}/files/${name}.woff2`, root),
+      new URL(`node_modules/@fontsource${kind}/${pkg}/files/${name}.woff2`, root),
       new URL(`${out}assets/fonts/${name}.woff2`, root),
     );
     cpSync(
-      new URL(`node_modules/@fontsource/${pkg}/LICENSE`, root),
+      new URL(`node_modules/@fontsource${kind}/${pkg}/LICENSE`, root),
       new URL(`${out}assets/fonts/${pkg}-LICENSE.txt`, root),
     );
   }
@@ -95,7 +109,7 @@ function site() {
   ].join('; ');
 
   const faq = JSON.parse(read('src/faq.json'));
-  const title = 'Lantern lake: a calm habit tracker and evening journal';
+  const title = 'Wickmere: a calm habit tracker and evening journal';
   const about =
     'Tap what you did, watch the lanterns go up, and see your year take shape. A free habit tracker, planner and journal with no account.';
   const ld = (o) =>
@@ -103,7 +117,7 @@ function site() {
   const app = {
     '@context': 'https://schema.org',
     '@type': 'WebApplication',
-    name: 'Lantern lake',
+    name: 'Wickmere',
     url,
     description: about,
     applicationCategory: 'LifestyleApplication',
@@ -132,7 +146,7 @@ function site() {
 <link rel="apple-touch-icon" href="${up}apple-touch-icon.png">
 <link rel="manifest" href="${up}manifest.webmanifest">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Lantern lake">
+<meta property="og:site_name" content="Wickmere">
 <meta property="og:title" content="${t}">
 <meta property="og:description" content="${d}">
 <meta property="og:url" content="${url}${path}">
@@ -150,8 +164,12 @@ function site() {
   write(
     'index.html',
     shell
-      .replace('<title>Lantern lake</title>', `<title>${title}</title>`)
-      .replace('<!-- head -->\n', () => head('', title, about, '') + ld(app))
+      .replace('<title>Wickmere</title>', `<title>${title}</title>`)
+      .replace(
+        '<!-- head -->\n',
+        () =>
+          head('', title, about, '') + `<meta name="dawdle" content="${files.dawdle}">\n` + ld(app),
+      )
       .replace(
         '<!-- styles -->\n',
         `<link rel="preload" href="assets/fonts/gowun-batang-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>\n<link rel="stylesheet" href="${files.css}">\n`,
@@ -180,11 +198,11 @@ function site() {
     write(
       lost ? '404.html' : `${name}/index.html`,
       layout
-        .replace('{{title}}', `${t} · Lantern lake`)
+        .replace('{{title}}', `${t} · Wickmere`)
         .replace(
           '{{head}}',
           () =>
-            head(lost ? '' : `${name}/`, `${t} · Lantern lake`, d, up) +
+            head(lost ? '' : `${name}/`, `${t} · Wickmere`, d, up) +
             (lost ? '<meta name="robots" content="noindex">\n' : '') +
             `<link rel="stylesheet" href="${up}${files.css}">\n` +
             extra,
@@ -197,15 +215,15 @@ function site() {
   page(
     'about',
     'About',
-    'What Lantern lake is, how it works, and answers to common questions about this free, private habit tracker and journal.',
+    'What Wickmere is, how it works, and answers to common questions about this free, private habit tracker and journal.',
     ld(questions),
   );
   page(
     'privacy',
     'Privacy',
-    'Your days stay in your own browser. What Lantern lake stores, what it never sees, and how to erase it.',
+    'Your days stay in your own browser. What Wickmere stores, what it never sees, and how to erase it.',
   );
-  page('terms', 'Terms', 'The terms for using Lantern lake.');
+  page('terms', 'Terms', 'The terms for using Wickmere.');
   page('404', 'Page not found', 'This page does not exist.');
 
   const pages = ['', 'about/', 'privacy/', 'terms/'];
@@ -216,13 +234,14 @@ function site() {
   write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${url}sitemap.xml\n`);
   write(
     'llms.txt',
-    `# Lantern lake\n\n> ${about}\n\n${faq.map(([q, a]) => `## ${q}\n\n${a}\n`).join('\n')}\n- [Open the app](${url})\n- [Source](${config.repo})\n`,
+    `# Wickmere\n\n> ${about}\n\n${faq.map(([q, a]) => `## ${q}\n\n${a}\n`).join('\n')}\n- [Open the app](${url})\n- [Source](${config.repo})\n`,
   );
   write('version.json', JSON.stringify({ commit, app: hash(js + css) }) + '\n');
 
   const precache = [
     './',
     files.js,
+    files.dawdle,
     files.css,
     'icon.svg',
     'manifest.webmanifest',
@@ -233,7 +252,7 @@ function site() {
   write(
     'sw.js',
     read('src/sw.js')
-      .replace("'{{version}}'", `'${hash(js + css + shell)}'`)
+      .replace("'{{version}}'", `'${hash(js + dawdle + css + shell)}'`)
       .replace("'{{precache}}'", JSON.stringify(precache)),
   );
 

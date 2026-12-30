@@ -1,5 +1,5 @@
 {
-  "name": "lantern-lake",
+  "name": "wickmere",
   "version": "1.0.0",
   "private": true,
   "description": "A quiet place to end the day: habits, planner, journal and vision board, drawn as a village on a lake.",
@@ -22,10 +22,12 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
+    "@fontsource-variable/gabarito": "^6.0.1",
     "@fontsource/caprasimo": "^6.0.0",
     "@fontsource/gaegu": "^6.0.1",
     "@fontsource/gowun-batang": "^6.0.1",
     "@fontsource/gowun-dodum": "^6.0.1",
+    "@fontsource/limelight": "^6.0.0",
     "@playwright/test": "^1.66.1",
     "esbuild": "^0.28.2",
     "eslint": "^10.17.0",

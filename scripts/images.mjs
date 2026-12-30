@@ -24,7 +24,7 @@ await page.addStyleTag({
 });
 await page.clock.runFor(4200);
 await page.evaluate(() => {
-  document.getElementById('hi').textContent = 'Lantern lake';
+  document.getElementById('hi').textContent = 'Wickmere';
   document.getElementById('place').textContent = 'A quiet place to end the day';
 });
 const shot = await page.screenshot({ clip: { x: 0, y: 0, width: 1200, height: 630 } });
