@@ -28,7 +28,11 @@ I wanted one place for a whole year: habits, plans, books, goals and a journal. 
 
 **Books belong on a shelf.** Not in a table.
 
-**Every habit has its own colour.** One teal page got monotonous. Now each building is a small scene that is dark until it's done, and the ground below the lake changes with the hour.
+**The village is the to-do list.** For a while Today was a lake with a grid of tiles under it, so every habit was drawn twice. I wasn't happy with it. Now each habit is a building on the hill and you tap the building: water fills the tank, studying lights the observatory, and the boat opens the plan. Everything a tired evening needs fits on the first screen.
+
+**Every hour has its own colours.** One teal page got monotonous. The scene and the page below it go from blue dawn to teal day, plum dusk and indigo night.
+
+**A jar for sparks.** Habits only record what I meant to do. The jar is for the rest: something learnt, a rabbit hole, an idea, a conversation, a quote. The month's letter reads some of them back.
 
 **The drawer opens onto other places.** Dawdle, Move, Watch and the post office began as separate pages I'd made. They don't share a theme on purpose: a hotel, a studio, a cinema and a post office should not look alike.
 
@@ -40,7 +44,9 @@ I wanted one place for a whole year: habits, plans, books, goals and a journal. 
 
 **IndexedDB, one record per day.** The first version kept everything in one block of localStorage and rewrote all of it on every tap. Now a tap writes one small record, so five years of days save as fast as one.
 
-**No framework.** Most of the app is a canvas scene and a handful of short lists. There are no runtime dependencies at all.
+**No framework.** Most of the app is one scene and a handful of short lists.
+
+**One library, for the village.** The first lake was painted by hand on a 2D canvas, and the houses always looked stuck on. three.js gives real light, shadow and reflections. It costs about 150 KB compressed, so it loads after the page is already usable. The labels and buttons are ordinary HTML laid over the scene, which keeps them readable for screen readers and keyboards. If a phone can't draw 3D the habits show as tiles, if it is slow the scene gets less sharp, and "reduce motion" holds it still.
 
 **The exercise figure is drawn from angles.** Each move is two poses. Joint angles are eased between them, so arms and legs never change length.
 
