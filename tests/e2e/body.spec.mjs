@@ -52,7 +52,7 @@ test('there are stickers for a date', async ({ page }) => {
   await page.click('#dec1');
   await page.click('#kbits');
   await page.click('#sk-date');
-  await page.click('#jd'); // tapping the paper lets go of the sticker
+  await page.locator('#sh1').click({ position: { x: 8, y: 8 } }); // bare paper lets go of it
   await page.click('#kwords');
   await page.click('#sk-datenight');
   await expect(page.locator('#sh1 .stk')).toHaveCount(2);
