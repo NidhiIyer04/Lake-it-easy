@@ -1,0 +1,36 @@
+{
+  "name": "lantern-lake",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A quiet place to end the day: habits, planner, journal and vision board, drawn as a village on a lake.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "build:artifact": "node scripts/build.mjs --artifact",
+    "start": "node scripts/build.mjs && node scripts/serve.mjs",
+    "format": "prettier --write .",
+    "lint": "prettier --check . && node scripts/build.mjs && eslint",
+    "test": "npm run test:unit && npm run test:e2e",
+    "test:unit": "node --test \"tests/unit/*.test.mjs\"",
+    "test:e2e": "node scripts/build.mjs && playwright test",
+    "test:smoke": "playwright test smoke",
+    "images": "node scripts/images.mjs",
+    "seo": "node scripts/check-site.mjs"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@fontsource/caprasimo": "^6.0.0",
+    "@fontsource/gaegu": "^6.0.1",
+    "@fontsource/gowun-batang": "^6.0.1",
+    "@fontsource/gowun-dodum": "^6.0.1",
+    "@playwright/test": "^1.66.1",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1",
+    "prettier": "^3.10.3",
+    "sharp": "^0.35.6"
+  }
+}

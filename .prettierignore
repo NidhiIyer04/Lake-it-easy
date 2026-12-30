@@ -1,0 +1,8 @@
+dist/
+dist-artifact/
+src/index.html
+src/artifact-head.html
+src/pages/
+package-lock.json
+test-results/
+playwright-report/

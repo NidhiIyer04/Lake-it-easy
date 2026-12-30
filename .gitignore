@@ -1,0 +1,9 @@
+node_modules/
+dist/
+dist-artifact/
+test-results/
+playwright-report/
+.lighthouseci/
+.DS_Store
+.env*
+*backup*.json
