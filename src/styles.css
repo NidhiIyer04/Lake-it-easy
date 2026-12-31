@@ -4288,3 +4288,15 @@ body::before {
   color: var(--soft);
   font-size: 14px;
 }
+
+/* Safari sets this font a little wider */
+@media (max-width: 430px) {
+  .chest a:not(.wide) .slip b {
+    font-size: 16.5px;
+    letter-spacing: -0.01em;
+  }
+  .chest a:not(.wide) .slip {
+    gap: 7px;
+    padding-inline: 6px;
+  }
+}

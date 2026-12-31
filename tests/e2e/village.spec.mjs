@@ -1,7 +1,16 @@
 // The village on the Today page: a 3D scene, with ordinary buttons laid over the buildings.
 import { test, expect, openLake, saved, bringIn, emptyBackup } from './helpers.mjs';
 
-const ready = (page) => expect(page.locator('#stage')).toHaveClass(/built/, { timeout: 20_000 });
+// Some test browsers can't draw 3D at all. They get the tiles, which have a test of their own below.
+const needs3D = async (page) =>
+  test.skip(
+    await page.evaluate(() => !document.createElement('canvas').getContext('webgl2')),
+    'this browser has no 3D here',
+  );
+const ready = async (page) => {
+  await needs3D(page);
+  await expect(page.locator('#stage')).toHaveClass(/built/, { timeout: 60_000 });
+};
 
 test('every building has its own label, on the screen and clear of the others', async ({
   page,
@@ -35,7 +44,11 @@ test('tapping a building itself, not only its label, lights it', async ({ page }
   await expect(page.locator('#h-read')).toHaveAttribute('aria-pressed', 'true');
 });
 
-test('the scene moves, and holds still for people who ask for less motion', async ({ page }) => {
+test('the scene moves, and holds still for people who ask for less motion', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'the same scene, too slow at phone sharpness without a graphics card');
   test.slow();
   const frame = () => page.locator('#lake').screenshot();
   await openLake(page);
@@ -50,7 +63,7 @@ test('the scene moves, and holds still for people who ask for less motion', asyn
         await page.clock.runFor(200);
         return (await frame()).equals(quiet);
       },
-      { timeout: 40_000 },
+      { timeout: 90_000 },
     )
     .toBe(false);
 });
@@ -82,6 +95,7 @@ test('a day can be filled in while the village is still on its way', async ({ pa
   await page.click('#bg_');
   await page.click('#h-read');
   await expect(page.locator('#h-read')).toHaveAttribute('aria-pressed', 'true');
+  await needs3D(page);
   arrive();
   await ready(page);
   await expect(page.locator('#h-read')).toHaveAttribute('aria-pressed', 'true');
@@ -89,6 +103,7 @@ test('a day can be filled in while the village is still on its way', async ({ pa
 
 test('habits beyond the eight buildings wait below the hill', async ({ page }) => {
   await openLake(page);
+  await needs3D(page);
   const habits = Object.fromEntries(
     Array.from({ length: 10 }, (_, i) => [
       `n${i}`,

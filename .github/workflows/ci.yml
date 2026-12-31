@@ -2,8 +2,6 @@ name: CI
 
 on:
   pull_request:
-  push:
-    branches-ignore: [main]
   workflow_call:
 
 permissions:
@@ -14,7 +12,7 @@ jobs:
     name: Lint, unit tests, audit
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci
@@ -27,34 +25,45 @@ jobs:
     name: Look for secrets
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: { fetch-depth: 0 }
       - name: Scan the full history
         run: docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:latest git /repo --redact
 
   browsers:
-    name: Phones, tablets and desktops
+    name: ${{ matrix.device }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { device: android, engine: chromium }
+          - { device: small-android, engine: chromium }
+          - { device: laptop, engine: chromium }
+          - { device: iphone, engine: webkit }
+          - { device: ipad, engine: webkit }
+          - { device: mac-safari, engine: webkit }
+          - { device: firefox, engine: firefox }
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci
-      - run: npx playwright install --with-deps
-      - run: npm run test:e2e
+      - run: npx playwright install --with-deps ${{ matrix.engine }}
+      - run: npm run test:e2e -- --project=${{ matrix.device }}
       - uses: actions/upload-artifact@v4
         if: failure()
-        with: { name: playwright-report, path: playwright-report, retention-days: 7 }
+        with: { name: 'report-${{ matrix.device }}', path: playwright-report, retention-days: 7 }
 
   speed:
     name: Lighthouse
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - run: npm run build
-      - uses: treosh/lighthouse-ci-action@v12
+      - uses: treosh/lighthouse-ci-action@v13
         with: { configPath: .github/lighthouse.json }

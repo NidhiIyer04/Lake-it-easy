@@ -64,6 +64,7 @@ test('a backup file restores everything after all site data is wiped', async ({ 
 });
 
 test('lakes saved by the first version are carried over', async ({ page }) => {
+  await page.route('**/village.*.js', (route) => route.abort()); // this is about data, not drawing
   await page.goto('about/');
   await page.evaluate(
     (b) => localStorage.setItem('lantern-lake:v1', JSON.stringify(b)),
@@ -159,6 +160,7 @@ test('five years of days open and save quickly', async ({ page, browserName }) =
       note: 'A line about the day, long enough to be real. '.repeat(4),
     };
   }
+  await page.route('**/village.*.js', (route) => route.abort()); // this is about data, not drawing
   await page.goto('about/');
   await page.evaluate(
     (b) =>

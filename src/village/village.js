@@ -922,7 +922,7 @@ void main(){
         // clear of the waterfall, and in front of the grass all along its width
         const half = board.size[0] / 2,
           bx = x > streamX ? Math.max(x, streamX + 0.4 + half) : Math.min(x, streamX - 0.36 - half),
-          side = fit(4.72, 7.3, 9.6), // the edge of the picture
+          side = fit(4.5, 7.2, 9.6), // the edge of the picture
           sx = Math.max(half - side, Math.min(side - half, bx)),
           inner = Math.max(0, Math.abs(sx) - half);
         board.group.position.set(

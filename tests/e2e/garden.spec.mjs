@@ -49,6 +49,10 @@ test('the planet shows the year, and tapping something on it says which day it w
   page,
 }) => {
   await openLake(page);
+  test.skip(
+    await page.evaluate(() => !document.createElement('canvas').getContext('webgl2')),
+    'this browser has no 3D here',
+  );
   const days = Object.fromEntries(
     Array.from({ length: 28 }, (_, i) => [
       `2027-02-${String(i + 1).padStart(2, '0')}`,
