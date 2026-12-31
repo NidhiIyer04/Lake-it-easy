@@ -34,13 +34,13 @@ const DOORS = [
   [
     'watch',
     'Watch',
-    'One film at a time',
+    'Something for your mood',
     '<path d="M0 0h160v110H0z" fill="#7a1730"/><path d="M34 20h92v52H34z" fill="#fff3dd"/><path d="M0 0h26q6 60-26 100zM160 0h-26q-6 60 26 100z" fill="#c4304c"/><path d="M0 0h160v12q-13 12-27 0-13 12-26 0-13 12-27 0-13 12-27 0-13 12-26 0-13 12-27 0z" fill="#f0b43c"/><path d="M70 34l22 12-22 12z" fill="#7a1730"/><g fill="#25060f"><path d="M30 110q0-20 14-20t14 20zM64 110q0-24 16-24t16 24zM102 110q0-20 14-20t14 20z"/></g>',
   ],
   [
     'post',
     'Post office',
-    'Job letters',
+    'Applications',
     '<path d="M0 0h160v110H0z" fill="#bcd9ea"/><path d="M0 88h160v22H0z" fill="#8bb58a"/><path d="M52 100V48a26 26 0 0 1 52 0v52z" fill="#d6413f"/><path d="M52 60h52v6H52z" fill="#a82f35"/><path d="M62 42h32v7H62z" fill="#4d1418"/><path d="M66 74h24v16H66z" fill="#fff3dd"/><g transform="rotate(-12 124 40)"><path d="M104 28h42v27h-42z" fill="#fffaf0"/><path d="M104 28l21 15 21-15" fill="none" stroke="#1d3557" stroke-width="2.500"/></g>',
   ],
 ];

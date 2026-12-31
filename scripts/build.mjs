@@ -152,7 +152,7 @@ function site() {
 <meta name="description" content="${d}">
 <link rel="canonical" href="${url}${path}">
 <meta name="theme-color" content="#12333c">
-<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="referrer" content="no-referrer">
 <link rel="icon" href="${up}icon.svg" type="image/svg+xml">
 <link rel="icon" href="${up}favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="${up}apple-touch-icon.png">

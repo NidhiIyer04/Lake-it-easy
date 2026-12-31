@@ -406,6 +406,14 @@ const A = {
   },
   emptyyes() {
     for (const n of NAMES) for (const k of Object.keys(S[n])) put(n, k, null);
+    // and the bits kept outside the database: a half-written untangle, old copies
+    try {
+      for (const k of Object.keys(localStorage))
+        if (k === 'mess' || k.startsWith('lantern-lake')) localStorage.removeItem(k);
+    } catch {
+      // nothing was kept there
+    }
+    $('mess').value = '';
     $('dlg').close();
     to('home');
     draw();

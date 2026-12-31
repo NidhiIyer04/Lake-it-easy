@@ -46,6 +46,8 @@ I wanted one place for a whole year: habits, plans, books, goals and a journal. 
 
 **A laptop is not a big phone.** Wide screens get a rail on the left, the village beside the desk, and a journal that lies open with the month on one page and the day on the other.
 
+**It started as mine, and shouldn't stay that way.** The film list was my taste, the post office was my job hunt, and the body log assumed periods. Each now asks a question or two, and works without an answer.
+
 **The names are on signs.** Labels floated over the buildings and never looked right, so they became painted boards in the scene. The real buttons are still there for keyboards and screen readers.
 
 **The greeting is allowed to be silly.** One line, different through the day, never about what wasn't done.

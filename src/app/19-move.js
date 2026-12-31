@@ -152,7 +152,7 @@ const SESSIONS = {
     mat: {
       t: 'Gentle strength',
       m: '15 min',
-      w: 'The session that builds strength and shapes hips and thighs over time.',
+      w: 'The session that builds strength over time.',
       r: '2 rounds, rest 1 min between',
       x: [
         ['squat', '10'],
@@ -295,7 +295,7 @@ const SESSIONS = {
     bed: {
       t: 'Neck and cramp relief',
       m: '6 min',
-      w: 'Do this as soon as your neck starts, before it becomes a headache.',
+      w: 'Slow and small, for a stiff neck or a crampy tummy.',
       x: [
         ['chin', '5, very gentle'],
         ['ear', '20 sec each side'],
@@ -320,7 +320,7 @@ const SESSIONS = {
     floor: {
       t: 'Standing neck rescue',
       m: '5 min',
-      w: 'Quietly undoes the hunch that causes your neck pain.',
+      w: 'Quietly undoes an afternoon of hunching.',
       x: [
         ['chin', '8'],
         ['roll', '8'],
@@ -332,7 +332,7 @@ const SESSIONS = {
     out: {
       t: 'Desk neck rescue',
       m: '4 min',
-      w: 'Quietly undoes the hunch that causes your neck pain.',
+      w: 'Quietly undoes an afternoon of hunching.',
       x: [
         ['chin', '8'],
         ['roll', '8'],
@@ -558,6 +558,41 @@ function figure(k, e) {
   return `<svg viewBox="${close ? '62 12 76 60' : '4 2 192 142'}" aria-hidden="true">${top ? '' : '<ellipse cx="100" cy="137" rx="86" ry="6" fill="#2b1b3d" opacity=".13"/>'}${props[prop] || ''}<g fill="none" stroke-linecap="round" stroke-linejoin="round">${line(b, '#c07f57', 8.5)}${line(r, '#2f2350', 11)}<path d="M${pt(r[2])}L${pt(tr)}" stroke="#c07f57" stroke-width="7.5"/><path d="M${pt(P)}Q${pt(mid)} ${pt(N)}" stroke="#ef5d60" stroke-width="17"/>${line(l, '#43327a', 11.5)}<path d="M${pt(l[2])}L${pt(tl)}" stroke="#e0a074" stroke-width="7.5"/><path d="M${pt(N)}L${pt(H)}" stroke="#d9956a" stroke-width="8"/>${line(a, '#e0a074', 8.5)}<path d="M${pt(a[0])}L${pt([(a[0][0] + a[1][0]) / 2, (a[0][1] + a[1][1]) / 2])}" stroke="#ef5d60" stroke-width="11"/></g>${dot(bun, 6, '#3a2030')}${dot(H, 11, '#3a2030')}${dot(face, 9, '#e6a87c')}${A0.z ? dot([face[0] - 3, face[1]], 1.1, '#3a2030') + dot([face[0] + 3, face[1]], 1.1, '#3a2030') : dot(D(...face, back + 172, 4.5), 1.2, '#3a2030') + dot(D(...face, back + 215, 4), 1.9, '#f08a7a')}</svg>`;
 }
 
+/* Moves to leave out for someone, and what can stand in for them in each place. */
+const EASE = {
+  knees: ['My knees', ['squat', 'lunge', 'kpush', 'child', 'catcow', 'bird', 'plank', 'sit']],
+  wrists: ['My wrists', ['kpush', 'wpush', 'catcow', 'bird']],
+  back: ['My lower back', ['twist', 'deadbug', 'bridge', 'plank', 'lunge', 'sidelift']],
+  neck: ['My neck', ['chin', 'ear', 'bridge']],
+};
+const LIE = [
+    ['breath', '5 breaths'],
+    ['clam', '10 each side'],
+    ['legsup', '1 min'],
+    ['hug', '30 sec'],
+    ['fig4', '30 sec each side'],
+    ['sidelift', '8 each side'],
+  ],
+  UPRIGHT = [
+    ['march', '1 min, easy'],
+    ['calf', '12'],
+    ['roll', '8'],
+    ['door', '30 sec'],
+    ['angel', '6'],
+    ['wpush', '8'],
+    ['breath', '5 breaths'],
+  ];
+const ease = () => [S.settings.move?.ease].flat().filter((k) => EASE[k]);
+/* today's session, with anything they asked to go easy on swapped for something else */
+const session = () => {
+  const s = SESSIONS[mv.feel]?.[mv.place],
+    no = new Set(ease().flatMap((k) => EASE[k][1]));
+  if (!s || !no.size) return s;
+  const x = s.x.filter(([k]) => !no.has(k));
+  for (const o of mv.place === 'bed' || mv.place === 'mat' ? LIE : UPRIGHT)
+    if (x.length < s.x.length && !no.has(o[0]) && !x.some(([k]) => k === o[0])) x.push(o);
+  return { ...s, x, v: [] }; // the videos can't leave a move out
+};
 const mv = { feel: '', place: '', at: 0, on: false };
 const moodFeel = () => ['', 'achy', 'tired', 'okay', 'okay', 'spark'][day(now()).mood || 0];
 const moveLog = () => S.settings.move?.log || [];
@@ -565,7 +600,7 @@ function moveRoom() {
   if (!mv.feel) mv.feel = moodFeel();
   if (!mv.place) mv.place = S.settings.move?.place || '';
   const [id, , c, pale] = FEELS.find((f) => f[0] === mv.feel) || ['', '', '#ffb27a', '#ffe6cd'],
-    s = id && mv.place ? SESSIONS[id][mv.place] : null,
+    s = id && mv.place ? session() : null,
     T = now(),
     log = moveLog(),
     did = log.includes(T),
@@ -586,7 +621,13 @@ function moveRoom() {
   <h2>Where are you?</h2><div class="mvplace">${PLACES.map(([k, n, d]) => `<button id="mp-${k}" data-a="mvplace" data-v="${k}" aria-pressed="${k === mv.place}"><svg viewBox="0 0 100 80" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">${d}</g></svg><span>${n}</span></button>`).join('')}</div>
   ${s ? `<section class="mvplan"><div class="mvfig" id="mvfig" data-k="${s.x[0][0]}">${figure(s.x[0][0], 0)}</div><p class="mvtime">${s.m}</p><h2>${s.t}</h2><p>${s.w}</p><button class="big" id="mvs" data-a="mvstart">${did ? 'Go again' : 'Start'}</button>${vids.length ? `<p class="mvvid">Rather follow a video?</p>${vids.map((v) => `<a href="https://www.youtube.com/watch?v=${v[0]}" target="_blank" rel="noopener"><b>${v[1]}</b><span>${v[2]}</span></a>`).join('')}` : ''}${did ? '' : `<button class="link" id="mvd" data-a="mvdone">I already did it</button>`}</section>` : `<p class="mvwait">Pick one from each row and your session appears here.</p>`}
   <div class="mvweek"><div>${week.map((k) => `<i class="${log.includes(k) ? 'on' : ''}">${WD[dt(k).getDay()][0]}</i>`).join('')}</div><p>${week.some((k) => log.includes(k)) ? 'You moved on ' + pl(week.filter((k) => log.includes(k)).length, 'day') + ' this past week.' : 'Your week starts with one small go.'}</p></div>
-  <p class="mvsafe">If something hurts sharply, stop that move.</p>`;
+  <h2>Go easy on anything?</h2><div class="mvease">${Object.entries(EASE)
+    .map(
+      ([k, [t]]) =>
+        `<button id="me-${k}" data-a="mvease" data-v="${k}" aria-pressed="${ease().includes(k)}">${t}</button>`,
+    )
+    .join('')}</div>
+  <p class="mvsafe">Moves that lean on it are swapped for others. It’s a simple swap, not medical advice. If something hurts sharply, stop that move, and if you have an injury or are pregnant, check with a doctor first.</p>`;
 }
 function moved() {
   const T = now();
@@ -617,6 +658,15 @@ Object.assign(A, {
     put('settings', 'move', { log: [], ...S.settings.move, place: v });
     draw();
   },
+  mvease(v) {
+    const l = ease();
+    put('settings', 'move', {
+      log: [],
+      ...S.settings.move,
+      ease: l.includes(v) ? l.filter((x) => x !== v) : [...l, v],
+    });
+    draw();
+  },
   mvstart() {
     mv.on = true;
     mv.at = 0;
@@ -629,7 +679,7 @@ Object.assign(A, {
       mv.at = 0;
       mv.on = false;
     }
-    if (mv.at === SESSIONS[mv.feel][mv.place].x.length) moved();
+    if (mv.at === session().x.length) moved();
     draw();
   },
   mvdone() {

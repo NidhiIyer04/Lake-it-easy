@@ -361,8 +361,8 @@ function drawMonth() {
         const P = placeOf(k),
           b = shy ? {} : body(k),
           hurt = shy ? 0 : aches(k).length,
-          due = !shy && k > T && k === C.next,
-          first = !shy && began(k),
+          due = !shy && cyclic() && k > T && k === C.next,
+          first = !shy && cyclic() && began(k),
           said = [
             D_.heart && 'a heart',
             P?.[2],

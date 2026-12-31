@@ -1,194 +1,4 @@
 /* ---------- watch: a small cinema with one thing on at a time ---------- */
-const REELS = [
-  {
-    id: 'bright',
-    name: 'Bright & curious',
-    sub: 'more energy · pleasant',
-    moods: ['excited', 'curious', 'inspired', 'playful', 'motivated'],
-    note: 'Ride it: watch something that makes you want to build, then build for 15 minutes.',
-    picks: [
-      [
-        "Andrej Karpathy: Let's build GPT, from scratch",
-        'Video · about 2 h, in parts',
-        'Code along and finally see every line of a language model.',
-        'Explain to someone how a model guesses the next word.',
-      ],
-      [
-        'Sebastian Lague: Coding Adventures',
-        'Video · 20–40 min',
-        'Whimsical builds: fluids, tiny computers, terrain.',
-        'Retell the one trick he used that surprised you.',
-      ],
-      [
-        'Veritasium',
-        'Video · 15–25 min',
-        'Science with a counterintuitive twist.',
-        'Ask someone to guess the answer before you tell them.',
-      ],
-      [
-        'Mark Rober',
-        'Video · 15–25 min',
-        'Huge, playful engineering projects.',
-        'Describe the build in three steps.',
-      ],
-      [
-        'AlphaGo',
-        'Documentary · 1.5 h',
-        'DeepMind takes on a Go champion.',
-        'Tell the story of the move nobody expected.',
-      ],
-      ['Game Night', 'Comedy film · 1.5 h', 'A game night that turns into a real mystery.', ''],
-    ],
-  },
-  {
-    id: 'fired',
-    name: 'Fired up & tense',
-    sub: 'more energy · unpleasant',
-    moods: ['frustrated', 'angry', 'anxious', 'restless', 'after a long day'],
-    note: 'Put the energy into something gripping that needs your full attention.',
-    picks: [
-      [
-        'Darknet Diaries',
-        'Podcast · about 1 h',
-        'True stories of real hacks and heists, told like thrillers.',
-        'Retell the heist in three sentences at dinner.',
-      ],
-      [
-        'TED-Ed riddles',
-        'Video · 5 min',
-        'Pause, solve, then check. Instant focus.',
-        'Pose the riddle to someone else.',
-      ],
-      [
-        'John Hammond',
-        'Video · 20–40 min',
-        'Watching real malware get taken apart.',
-        'Explain how the attack got in.',
-      ],
-      [
-        'Tim Urban: Inside the mind of a master procrastinator',
-        'TED talk · 14 min',
-        'Funny, oddly freeing, very relatable.',
-        'Describe the "instant gratification monkey".',
-      ],
-      [
-        'Cal Newport talks',
-        'Video · 10–30 min',
-        'Calm, practical career and focus advice.',
-        'Pick one idea and try it tomorrow.',
-      ],
-      ['Murder Mystery', 'Comedy film · 1.5 h', 'A silly whodunnit on holiday.', ''],
-    ],
-  },
-  {
-    id: 'heavy',
-    name: 'Low & heavy',
-    sub: 'less energy · unpleasant',
-    moods: ['tired', 'drained', 'sad', 'burnt out', 'lonely'],
-    note: 'Be gentle. Comfort first, one small bit of wonder if you have it in you.',
-    picks: [
-      [
-        'Kurzgesagt',
-        'Video · 10 min',
-        'Beautiful animated wonder about the brain and the universe.',
-        'Share the one fact that stuck.',
-      ],
-      [
-        'Randy Pausch: The Last Lecture',
-        'Talk · 75 min',
-        'Perspective on what matters, with humour.',
-        'Note the one line you want to remember.',
-      ],
-      [
-        'Steve Jobs: Stanford commencement',
-        'Speech · 15 min',
-        '"Connecting the dots" when you feel stuck.',
-        '',
-      ],
-      ['The Holiday', 'Comfort film · 2 h', 'Christmas swap, all warmth.', ''],
-      ['Set It Up', 'Comfort film · 1.5 h', 'Two assistants play matchmaker.', ''],
-      ['Hitch', 'Comfort film · 2 h', 'A dating coach meets his match.', ''],
-      ['The Proposal', 'Comfort film · 1.5 h', 'Boss and assistant, very funny.', ''],
-      ['Love Hard', 'Comfort film · 1.5 h', 'A Christmas catfish comedy.', ''],
-    ],
-  },
-  {
-    id: 'calm',
-    name: 'Calm & cozy',
-    sub: 'less energy · pleasant',
-    moods: ['content', 'relaxed', 'cozy', 'thoughtful', 'peaceful'],
-    note: 'A good mood for slow curiosity: the mind, maths and quiet documentaries.',
-    picks: [
-      [
-        'Vsauce: Mind Field',
-        'Series · about 25 min an episode',
-        'Real psychology experiments on isolation, conformity and choice.',
-        'Describe the experiment and ask what they would do.',
-      ],
-      [
-        'Huberman Lab: neuroplasticity',
-        'Podcast · pick one topic',
-        'How the brain rewires as you learn.',
-        'Explain one way to learn faster.',
-      ],
-      [
-        'Numberphile / Stand-up Maths',
-        'Video · 10–20 min',
-        'Maths puzzles with a sense of humour.',
-        'Show someone the puzzle.',
-      ],
-      [
-        'Two Minute Papers',
-        'Video · 5 min',
-        'The newest AI research, explained fast.',
-        'Tell someone what AI can do now that it could not last year.',
-      ],
-      [
-        'Computerphile',
-        'Video · 10–15 min',
-        'Clever, clear computer science and security.',
-        'Explain the idea with a drawing.',
-      ],
-      [
-        'The Thinking Game',
-        'Documentary · 1.5 h',
-        "DeepMind's quest for general AI.",
-        'Share what surprised you about how they work.',
-      ],
-      ['Palm Springs', 'Comedy film · 1.5 h', 'A time-loop puzzle romance.', ''],
-      ['Always Be My Maybe', 'Comedy film · 1.5 h', 'Childhood friends, very funny.', ''],
-      ['Crazy, Stupid, Love', 'Comedy film · 2 h', 'Warm, witty, a great twist.', ''],
-      ['Easy A', 'Comedy film · 1.5 h', 'Sharp and funny.', ''],
-      ['Holidate', 'Christmas comedy · 1.5 h', 'Holiday plus-ones that become more.', ''],
-    ],
-  },
-];
-const SHORTS = {
-  id: 'doom',
-  name: 'Instead of scrolling',
-  sub: 'short, finite, done',
-  moods: ['bored', 'avoiding something', '"just five minutes"'],
-  note: 'Pick one, finish it, then put the phone down. A finished small thing beats an hour of feed.',
-  picks: [
-    ['One TED-Ed riddle', 'Video · 5 min', 'Solve it before the reveal.', 'Pose it to someone.'],
-    [
-      'One Fireship video',
-      'Video · about 2 min',
-      'Fast, funny tech news.',
-      'Explain the new thing in one line.',
-    ],
-    ['One Two Minute Papers video', 'Video · 5 min', 'A new AI result.', ''],
-    ['One chess puzzle', 'Puzzle · 3 min', 'One position, one good idea.', ''],
-    [
-      'One system design bite',
-      'Read · 5 min',
-      'How something you use every day works.',
-      'Tell someone how it works.',
-    ],
-  ],
-};
-
-const SHELVES = [...REELS, SHORTS];
 const TIX = {
   bright: '#ffc94d',
   fired: '#ff7f66',
@@ -248,50 +58,124 @@ function poster(t, kind) {
   }
   const L = lines.slice(0, 4),
     z = Math.min(27, 292 / Math.max(...L.map((x) => x.length)), 92 / L.length);
-  return `<svg viewBox="0 0 200 284" aria-hidden="true"><path d="M0 0h200v284H0z" fill="${bg}"/>${art}<path d="M0 170h200v114H0z" fill="#fff6e4"/>${L.map((x, i) => `<text x="100" y="${(227 - ((L.length - 1) * z * 1.12) / 2 + i * z * 1.12 + z * 0.3 - 8).toFixed(1)}" text-anchor="middle" font-family="Limelight,Georgia,serif" font-size="${z.toFixed(1)}" fill="#2b0a14">${esc(x)}</text>`).join('')}<text x="100" y="274" text-anchor="middle" font-family="Gabarito,sans-serif" font-weight="600" font-size="12" fill="#7a3a48">${esc(kind.split(' · ').at(-1))}</text></svg>`;
+  return `<svg viewBox="0 0 200 284" aria-hidden="true"><path d="M0 0h200v284H0z" fill="${bg}"/>${art}<path d="M0 170h200v114H0z" fill="#fff6e4"/>${L.map((x, i) => `<text x="100" y="${(227 - ((L.length - 1) * z * 1.12) / 2 + i * z * 1.12 + z * 0.3 - 8).toFixed(1)}" text-anchor="middle" font-family="Limelight,Georgia,serif" font-size="${z.toFixed(1)}" fill="#2b0a14">${esc(x)}</text>`).join('')}<text x="100" y="274" text-anchor="middle" font-family="Gabarito,sans-serif" font-weight="600" font-size="12" fill="#7a3a48">${esc(kind.split(' · ').at(-1).slice(0, 26))}</text></svg>`;
 }
-const wt = { shelf: '', at: 0 };
-const seen = () => S.settings.watch?.seen || {};
+const wt = { shelf: '', on: '', quiz: 0, pick: null };
+const theatre = () => S.settings.watch || {},
+  seen = () => theatre().seen || {},
+  keepTheatre = (x) => put('settings', 'watch', { ...theatre(), ...x });
+const taste = () => {
+  const t = theatre().taste;
+  return (
+    t && {
+      like: [t.like].flat().filter((k) => LIKES[k]),
+      skip: [t.skip].flat().filter((k) => SKIPS[k]),
+      len: [t.len].flat().filter((k) => LENGTHS[k]),
+    }
+  );
+};
+const mine_ = () =>
+  [theatre().own]
+    .flat()
+    .filter((f) => typeof f?.t === 'string' && f.t)
+    .map((f) => ({
+      t: f.t,
+      kind: f.kind || 'Added by you',
+      why: f.why || '',
+      tell: '',
+      moods: 'bfhcd',
+      likes: '',
+      flags: '',
+      len: '',
+      own: true,
+    }));
+/* what is on for this mood: nothing they asked to skip, the best matches first, in a new order each day */
+function showing(q) {
+  const T = taste(),
+    day_ = (f) => hash(now() + f.t),
+    fits = (f) =>
+      f.moods.includes(q.code) &&
+      (!T ||
+        (![...f.flags].some((x) => T.skip.includes(x)) &&
+          (!T.len.length || T.len.includes(f.len)))),
+    score = (f) => (T ? [...f.likes].filter((x) => T.like.includes(x)).length : 0);
+  const all = FILMS.filter(fits)
+      .map((f) => ({ ...f, score: score(f) }))
+      .sort((a, b) => b.score - a.score || day_(a) - day_(b)),
+    close = all.filter((f) => f.score);
+  // too few matches: fill the rest of the shelf from the same mood
+  return [...mine_(), ...(close.length > 5 ? close : all)].slice(0, 14);
+}
+const ASK = [
+  ['like', 'What do you like?', 'Pick as many as you want.', LIKES],
+  [
+    'skip',
+    'Anything you’d rather not see?',
+    'It’s fine to leave these. The flags are a rough guide.',
+    SKIPS,
+  ],
+  ['len', 'How much time do you usually have?', 'Leave them all if it depends.', LENGTHS],
+];
+function quizRoom() {
+  const n = wt.quiz - 1,
+    [k, q, sub_, all] = ASK[n];
+  return `<section class="wtquiz"><p>Question ${n + 1} of ${ASK.length}</p><h1>${q}</h1><p>${sub_}</p><div class="wtopts">${Object.entries(
+    all,
+  )
+    .map(
+      ([v, t]) =>
+        `<button id="wq-${k}-${v}" data-a="wtopt" data-v="${v}" aria-pressed="${wt.pick[k].includes(v)}">${t}</button>`,
+    )
+    .join(
+      '',
+    )}</div><div class="wtgo"><button class="big" id="wqn" data-a="wtask" data-v="1">${n === ASK.length - 1 ? 'Show me what’s on' : 'Next'}</button><button id="wqb" data-a="wtask" data-v="-1">${n ? 'Back' : 'Not now'}</button></div></section>`;
+}
 function watchRoom() {
+  if (wt.quiz) return quizRoom();
   if (!wt.shelf)
     wt.shelf = ['', 'heavy', 'heavy', 'calm', 'bright', 'bright'][day(now()).mood || 0] || 'calm';
   const q = SHELVES.find((s) => s.id === wt.shelf),
     gone = seen(),
-    fresh = q.picks.filter((p) => !gone[slug(p[0])]),
-    list = fresh.length ? fresh : q.picks,
-    p = list[(Math.floor(hash(now() + q.id) * list.length) + wt.at) % list.length],
-    [t, kind, why, tell] = p,
-    was = gone[slug(t)];
+    all = showing(q),
+    list = all.filter((f) => !gone[slug(f.t)]),
+    p = all.find((f) => slug(f.t) === wt.on) || list[0] || all[0];
   $('room').style.setProperty('--c', TIX[q.id]);
-  return `<header class="wtsign"><p>Tonight at</p><h1>The Little Picture House</h1></header>
-  <div class="wttix" role="group" aria-label="How do you feel?">${SHELVES.map((s) => `<button id="wt-${s.id}" data-a="wtshelf" data-v="${s.id}" aria-pressed="${s === q}" style="--c:${TIX[s.id]}">${TIXN[s.id]}</button>`).join('')}</div>
-  <section class="wtstage"><div class="wtposter">${poster(t, kind)}${was ? '<b class="stamp">Seen it</b>' : ''}</div><div class="wtabout"><h2>${esc(t)}</h2><p class="kind">${esc(kind)}</p><p>${esc(why)}</p>${tell ? `<p class="tell"><b>Afterwards, tell someone</b>${esc(tell)}</p>` : ''}<div class="wtgo"><button class="big" id="wtn" data-a="wtnext">Something else</button><button id="wtd" data-a="wtseen" data-v="${slug(t)}" aria-pressed="${!!was}">${was ? 'Not seen yet' : 'I watched it'}</button></div></div></section>
-  <h2 class="wtrow">Also showing</h2><div class="wtshelf">${q.picks
+  const head = `<header class="wtsign"><p>Tonight at</p><h1>The Little Picture House</h1></header>
+  ${taste() ? '' : `<section class="wtask"><h2>What do you like watching?</h2><p>Three quick questions, and the posters change to suit you.</p><button class="big" id="wqs" data-a="wtquiz">Ask me</button></section>`}
+  <div class="wttix" role="group" aria-label="How do you feel?">${SHELVES.map((s) => `<button id="wt-${s.id}" data-a="wtshelf" data-v="${s.id}" aria-pressed="${s === q}" style="--c:${TIX[s.id]}">${TIXN[s.id]}</button>`).join('')}</div>`,
+    foot = `<div class="wtgo">${taste() ? '<button id="wqs" data-a="wtquiz">Change what I like</button>' : ''}<button id="wtown" data-a="wtown">Add something of my own</button></div>`;
+  if (!p)
+    return `${head}<p class="wtnote">Nothing here fits those answers tonight. Try another feeling, or loosen them a little.</p>${foot}`;
+  const was = gone[slug(p.t)];
+  return `${head}
+  <section class="wtstage"><div class="wtposter">${poster(p.t, p.kind)}${was ? '<b class="stamp">Seen it</b>' : ''}</div><div class="wtabout"><h2>${esc(p.t)}</h2><p class="kind">${esc(p.kind)}</p><p>${esc(p.why)}</p>${p.tell ? `<p class="tell"><b>Afterwards, tell someone</b>${esc(p.tell)}</p>` : ''}<div class="wtgo"><button class="big" id="wtn" data-a="wtnext">Something else</button><button id="wtd" data-a="wtseen" data-v="${slug(p.t)}" aria-pressed="${!!was}">${was ? 'Not seen yet' : 'I watched it'}</button>${p.own ? `<button id="wtx" data-a="wtdrop" data-v="${slug(p.t)}">Take it off</button>` : ''}</div></div></section>
+  <h2 class="wtrow">Also showing</h2><div class="wtshelf">${all
     .filter((x) => x !== p)
     .map(
-      ([a, k]) =>
-        `<button id="wp-${slug(a)}" data-a="wtpick" data-v="${slug(a)}">${poster(a, k)}<span class="sr">${esc(a)}, ${esc(k)}</span>${gone[slug(a)] ? '<b class="stamp">Seen</b>' : ''}</button>`,
+      (f) =>
+        `<button id="wp-${slug(f.t)}" data-a="wtpick" data-v="${slug(f.t)}">${poster(f.t, f.kind)}<span class="sr">${esc(f.t)}, ${esc(f.kind)}</span>${gone[slug(f.t)] ? '<b class="stamp">Seen</b>' : ''}</button>`,
     )
-    .join('')}</div><p class="wtnote">${esc(q.note)}</p>`;
+    .join('')}</div><p class="wtnote">${esc(q.note)}</p>${foot}`;
 }
 Object.assign(A, {
   wtshelf(v) {
     wt.shelf = v;
-    wt.at = 0;
+    wt.on = '';
     draw();
   },
   wtnext() {
-    wt.at++;
+    const all = showing(SHELVES.find((s) => s.id === wt.shelf)),
+      left = all.filter((f) => !seen()[slug(f.t)]),
+      list = left.length ? left : all,
+      i = Math.max(
+        0,
+        list.findIndex((f) => slug(f.t) === wt.on),
+      );
+    if (list.length) wt.on = slug(list[(i + 1) % list.length].t);
     draw();
   },
   wtpick(v) {
-    const q = SHELVES.find((s) => s.id === wt.shelf),
-      gone = seen(),
-      fresh = q.picks.filter((p) => !gone[slug(p[0])]),
-      list = fresh.length ? fresh : q.picks,
-      i = list.findIndex((p) => slug(p[0]) === v);
-    if (i < 0) return A.wtseen(v);
-    wt.at = (i - Math.floor(hash(now() + q.id) * list.length) + list.length) % list.length;
+    wt.on = v;
     draw();
     $('room').scrollIntoView({ behavior: still.matches ? 'auto' : 'smooth' });
   },
@@ -299,6 +183,53 @@ Object.assign(A, {
     const s = { ...seen() };
     if (s[v]) delete s[v];
     else s[v] = now();
-    if (put('settings', 'watch', { seen: s })) toast(s[v] ? 'Stamped' : 'Back on the shelf');
+    wt.on = s[v] ? '' : v;
+    if (keepTheatre({ seen: s })) toast(s[v] ? 'Stamped' : 'Back on the shelf');
+  },
+  wtquiz() {
+    wt.pick = structuredClone(taste() || { like: [], skip: [], len: [] });
+    wt.quiz = 1;
+    scrollTo(0, 0);
+    draw();
+  },
+  wtopt(v) {
+    const k = ASK[wt.quiz - 1][0],
+      l = wt.pick[k];
+    wt.pick[k] = l.includes(v) ? l.filter((x) => x !== v) : [...l, v];
+    draw();
+  },
+  wtask(v) {
+    wt.quiz += +v;
+    if (wt.quiz > ASK.length) {
+      wt.quiz = 0;
+      wt.on = '';
+      keepTheatre({ taste: wt.pick });
+    }
+    scrollTo(0, 0);
+    draw();
+  },
+  wtown() {
+    form(
+      'Something of my own',
+      [
+        ['t', 'What is it?', 'text', '', 'required maxlength="80"'],
+        ['kind', 'Film, series, podcast…', 'text', '', 'maxlength="60"'],
+        ['why', 'Why you want to see it', 'text', '', 'maxlength="160"'],
+      ],
+      (r) => {
+        wt.on = slug(r.t);
+        keepTheatre({
+          own: [...mine_().map(({ t, kind, why }) => ({ t, kind, why })), r].slice(-60),
+        });
+      },
+    );
+  },
+  wtdrop(v) {
+    wt.on = '';
+    keepTheatre({
+      own: mine_()
+        .filter((f) => slug(f.t) !== v)
+        .map(({ t, kind, why }) => ({ t, kind, why })),
+    });
   },
 });

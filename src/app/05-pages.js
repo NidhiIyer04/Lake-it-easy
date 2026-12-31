@@ -206,7 +206,7 @@ const VIEWS = {
         'Letters',
         opens(m) <= T ? 'One is waiting' : 'Next opens ' + until(opens(m)),
       ],
-      ['body', 'body', 'Body log', 'Aches, cycle, visits'],
+      ['body', 'body', 'Body log', 'Aches and doctor visits'],
       ['days', 'days', 'Days', kept ? kept + ' kept so far' : 'Fill in any day'],
       ['books', 'books', 'Bookshelf', reading ? 'Reading ' + esc(reading.title) : 'Empty for now'],
       ['wins', 'rocket', 'Little wins', n('wins', 'thing', 'For bad days')],
@@ -256,7 +256,7 @@ const VIEWS = {
   settings() {
     const f = (n, l, o, v) =>
       `<label for="o-${n}" class="soft" style="display:block;margin:20px 0 4px">${l}</label><select id="o-${n}" data-n="${n}">${o.map((k) => `<option value="${k}" ${k === v ? 'selected' : ''}>${k === 'auto' ? 'Let the lake decide' : cap(k)}</option>`).join('')}</select>`;
-    return `<h1>Lake settings</h1>${f('wx', 'Weather today', ['auto', ...WXS], set().wx?.k === now() ? set().wx.v : 'auto')}${f('season', 'Season', ['auto', ...SEASONS], set().season || 'auto')}${f('sky', 'Time of day', ['auto', ...HOURS], set().sky || 'auto')}${f('cur', 'Money', ['auto', ...MONEY], set().cur || 'auto')}<p style="display:flex;gap:4px 28px;flex-wrap:wrap;margin-top:20px">${btn('name', '', 'Change my name')}${btn('copy', '', 'Copy a backup')}${btn('savefile', '', 'Save a backup file')}${btn('restore', '', 'Bring in a backup')}</p><p class="soft sm" style="margin-top:14px">${local ? 'Your lake is kept in this browser, on this device, and nobody else can see it. Clearing the cache is fine, but clearing cookies and site data empties it. A backup file brings it all back.' : 'Your lake is kept in your Claude account, and only you can see it.'}</p>${local ? btn('empty', '', 'Empty this lake') : ''}`;
+    return `<h1>Lake settings</h1>${f('wx', 'Weather today', ['auto', ...WXS], set().wx?.k === now() ? set().wx.v : 'auto')}${f('season', 'Season', ['auto', ...SEASONS], set().season || 'auto')}${f('sky', 'Time of day', ['auto', ...HOURS], set().sky || 'auto')}${f('cur', 'Money', ['auto', ...MONEY], set().cur || 'auto')}<p style="display:flex;gap:4px 28px;flex-wrap:wrap;margin-top:20px">${btn('name', '', 'Change my name')}${btn('copy', '', 'Copy a backup')}${btn('savefile', '', 'Save a backup file')}${btn('restore', '', 'Bring in a backup')}</p><h2 style="margin-top:28px">Make it yours</h2><p style="display:flex;gap:4px 28px;flex-wrap:wrap"><a class="link" href="#habits">My buildings</a><a class="link" href="#watch">What I like watching</a><a class="link" href="#post">What my letters are about</a><a class="link" href="#move">What to go easy on</a><a class="link" href="#body">The body log</a></p><p class="soft sm" style="margin-top:14px">${local ? 'Your lake is kept in this browser, on this device, and nobody else can see it. Clearing the cache is fine, but clearing cookies and site data empties it. A backup file brings it all back.' : 'Your lake is kept in your Claude account, and only you can see it.'}</p>${local ? btn('empty', '', 'Empty this lake') : ''}`;
   },
 };
 const del = (c, i) =>

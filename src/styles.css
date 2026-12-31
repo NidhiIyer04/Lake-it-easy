@@ -4300,3 +4300,137 @@ body::before {
     padding-inline: 6px;
   }
 }
+
+/* ---------- quizzes and choices in the rooms ---------- */
+.wtask {
+  margin: 0 0 20px;
+  padding: 18px 20px 20px;
+  border-radius: 18px;
+  background: #ffeedd1c;
+}
+#room.watch .wtask h2 {
+  font-size: 23px;
+}
+.wtask p {
+  margin: 4px 0 14px;
+}
+.wtquiz {
+  max-width: 560px;
+  margin: 24px auto;
+}
+.wtquiz h1 {
+  margin: 4px 0 6px;
+  font:
+    400 clamp(30px, 8.5vw, 44px) / 1.1 Limelight,
+    Georgia,
+    serif;
+}
+.wtquiz > p:first-child {
+  color: #ffc94d;
+  font-weight: 600;
+}
+.wtopts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 22px 0 10px;
+}
+.wtopts button {
+  min-height: 50px;
+  padding: 6px 20px;
+  border-radius: 25px;
+  border: 2px solid #ffeedd70;
+  font-weight: 600;
+}
+.wtopts [aria-pressed='true'] {
+  background: #ffeedd;
+  border-color: #ffeedd;
+  color: #3b0d1c;
+}
+.mvease {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.mvease button {
+  min-height: 46px;
+  padding: 6px 18px;
+  border-radius: 23px;
+  background: #fff;
+  font-weight: 600;
+}
+.mvease [aria-pressed='true'] {
+  background: #2b1b3d;
+  color: #fff;
+}
+.poask {
+  margin-top: 22px;
+}
+.pokinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.pokinds button {
+  min-height: 46px;
+  padding: 6px 18px;
+  border: 2px solid #1d3557;
+  border-radius: 23px;
+  font-weight: 600;
+}
+.pokinds [aria-pressed='true'] {
+  background: #1d3557;
+  color: #fffaf0;
+}
+.pofind {
+  margin-top: 34px;
+  padding: 20px;
+  border-radius: 14px;
+  background: #fffaf0;
+}
+.pofind p {
+  margin: 4px 0 14px;
+}
+.pofind small {
+  display: block;
+  margin-top: 12px;
+}
+.pofind a.quiet {
+  color: inherit;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.pomine {
+  margin-top: 22px;
+}
+#room.post .pomine button {
+  color: #1d3557;
+  min-height: 44px;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+#page .asked > h2 {
+  margin-top: 30px;
+}
+.asked .duo {
+  margin-top: 8px;
+}
+.skins {
+  display: flex;
+  gap: 6px;
+  margin: 12px 0 6px;
+}
+.skins button {
+  width: 46px;
+  height: 46px;
+  border: 5px solid transparent;
+  border-radius: 50%;
+  background: var(--k) padding-box;
+}
+.skins [aria-pressed='true'] {
+  box-shadow: 0 0 0 2px var(--lamp);
+}

@@ -59,7 +59,7 @@ check(!read('robots.txt').includes('Disallow: /'), 'robots.txt blocks the site')
 const kb = (pattern) =>
   globSync(pattern, { cwd: dist }).reduce((a, f) => a + statSync(dist + f).size / 1024, 0);
 for (const [pattern, limit] of [
-  ['assets/app.*.js', 190],
+  ['assets/app.*.js', 210],
   ['assets/*.css', 62],
   ['assets/village.*.js', 660],
   ['assets/fonts/*.woff2', 160],

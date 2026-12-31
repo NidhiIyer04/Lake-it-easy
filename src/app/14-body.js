@@ -42,7 +42,7 @@ const heartSvg =
 const marks = (where) => {
   const d = day(cur),
     n = [
-      began(cur) && 'period started',
+      cyclic() && began(cur) && 'period started',
       body(cur).sick && 'sick day',
       aches(cur).length && pl(aches(cur).length, 'ache'),
       body(cur).doc && 'doctor',
@@ -133,11 +133,26 @@ const SPOTS = {
   back: [[210, 107, 20, 15]],
   low: [[210, 138, 18, 11]],
 };
+const SKINS = [
+    ['#f8dccb', '#ebc4ae'],
+    ['#efc6a6', '#deac8b'],
+    ['#e0a987', '#cd9371'],
+    ['#b47c5c', '#9d684a'],
+    ['#7f5341', '#6a4334'],
+  ],
+  HAIRS = { short: 'Short hair', long: 'Long hair', bun: 'A bun' };
+const looks = () => ({
+  hair: HAIRS[set().hair] ? set().hair : 'short',
+  skin: SKINS[set().skin] ? set().skin : 1,
+});
+/* periods are only shown to people who said yes, or who have already marked one */
+const cyclic = () => (set().cycle === undefined ? Object.keys(S.body).some(began) : !!set().cycle);
 const person = () => {
   const P = body(cur).pain || {},
-    skin = '#e6b395',
-    shade = '#d79f81',
+    { hair: cut, skin: tone } = looks(),
+    [skin, shade] = SKINS[tone],
     hair = '#4b2f46',
+    bun = cut === 'bun' ? `<circle cx="70" cy="8" r="11" fill="${hair}"/>` : '',
     top = '#c3b1f5',
     trim = '#9f8be6',
     // arms, legs and slippers are the same from both sides
@@ -158,10 +173,10 @@ const person = () => {
     .join(
       '',
     )}</defs><ellipse cx="70" cy="264" rx="40" ry="6" fill="#0b0723" opacity=".3"/><ellipse cx="210" cy="264" rx="40" ry="6" fill="#0b0723" opacity=".3"/>
-<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M41 44q-6 34 4 44 25 9 50 0 10-10 4-44z" fill="${hair}"/>${limbs}<path d="M70 66v18" stroke="${shade}" stroke-width="13"/>${feet}${dress(false)}
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">${cut === 'long' ? `<path d="M41 44q-6 34 4 44 25 9 50 0 10-10 4-44z" fill="${hair}"/>` : ''}${bun}${limbs}<path d="M70 66v18" stroke="${shade}" stroke-width="13"/>${feet}${dress(false)}
 <circle cx="42" cy="50" r="5" fill="${shade}"/><circle cx="98" cy="50" r="5" fill="${shade}"/><path d="M43 42q0-25 27-25t27 25v6q-2 25-27 25T43 48z" fill="${skin}"/><path d="M39 52Q34 10 70 9t31 43q-6-6-7-17-12-2-20-11-9 12-27 12-1 10-8 16z" fill="${hair}"/><path d="M52 17q10-6 20-4" stroke="#7a5570" stroke-width="3"/>
-<path d="M53 50q4 4 9 0M78 50q4 4 9 0" stroke="${hair}" stroke-width="2.200"/><path d="M65 60q5 4.500 10 0" stroke="#a8574f" stroke-width="2.200"/><circle cx="51" cy="58" r="4.500" fill="#ef8f8a" opacity=".55"/><circle cx="89" cy="58" r="4.500" fill="#ef8f8a" opacity=".55"/><path d="M92 27l2.500 5 5.500.7-4 3.800 1 5.500-5-2.700-5 2.700 1-5.500-4-3.800 5.500-.7z" fill="#ffd98c"/>
-<g transform="translate(140 0)">${limbs}<path d="M70 66v18" stroke="${shade}" stroke-width="13"/>${feet}${dress(true)}<path d="M39 46Q36 9 70 9t31 37q3 24-5 36-26 9-52 0-8-12-5-36z" fill="${hair}"/><path d="M58 30q-6 24-2 46M70 26v52M82 30q6 24 2 46" stroke="#6a4763" stroke-width="2"/></g></g>${Object.entries(
+<path d="M53 50q4 4 9 0M78 50q4 4 9 0" stroke="${hair}" stroke-width="2.200"/><path d="M65 60q5 4.500 10 0" stroke="#a8574f" stroke-width="2.200"/><circle cx="51" cy="58" r="4.500" fill="#ef8f8a" opacity=".55"/><circle cx="89" cy="58" r="4.500" fill="#ef8f8a" opacity=".55"/>${cut === 'long' ? '<path d="M92 27l2.500 5 5.500.7-4 3.800 1 5.500-5-2.700-5 2.700 1-5.500-4-3.800 5.500-.7z" fill="#ffd98c"/>' : ''}
+<g transform="translate(140 0)">${limbs}<path d="M70 66v18" stroke="${shade}" stroke-width="13"/>${feet}${dress(true)}${cut === 'long' ? `<path d="M39 46Q36 9 70 9t31 37q3 24-5 36-26 9-52 0-8-12-5-36z" fill="${hair}"/><path d="M58 30q-6 24-2 46M70 26v52M82 30q6 24 2 46" stroke="#6a4763" stroke-width="2"/>` : `<circle cx="70" cy="46" r="27" fill="${skin}"/><path d="M42 48Q39 9 70 9t28 39q0 16-10 22-18 6-36 0-10-6-10-22z" fill="${hair}"/>${bun}`}</g></g>${Object.entries(
     SPOTS,
   )
     .map(
@@ -211,15 +226,17 @@ VIEWS.body = () => {
     ).sort((a, c) => c[1].length - a[1].length),
     // does an ache keep turning up around the start of a period?
     near = (k) => C.list.some((p) => gap_(p.start, k) >= -3 && gap_(p.start, k) <= 2),
-    habit = tally.find(
-      ([, ks]) => C.list.length > 1 && ks.length > 2 && ks.filter(near).length / ks.length >= 0.6,
-    ),
+    habit =
+      cyclic() &&
+      tally.find(
+        ([, ks]) => C.list.length > 1 && ks.length > 2 && ks.filter(near).length / ks.length >= 0.6,
+      ),
     visits = Object.keys(S.body)
       .filter((k) => body(k).doc)
       .sort()
       .reverse(),
     top = tally[0]?.[1].length || 1;
-  return `<div class="gtop"><div><h1>Body log</h1><p class="soft">All of it is optional. It stays with your lake, and never goes into a picture you share.</p>${C.list.length ? `<p class="since"><b>${since(C)}</b>${C.long ? `<span>${C.at - 1 > C.long ? `${pl(C.at - 1 - C.long, 'day')} later than usual` : C.next <= T ? 'The next one could start any day' : `Next one around ${short(C.next)}, in ${pl(gap_(T, C.next), 'day')}`}</span>` : ''}</p>` : ''}</div><div class="daynav"><button data-a="move" data-v="-1" id="bp" aria-label="The day before">‹</button><b>${cur === T ? 'Today' : short(cur)}</b><button data-a="move" data-v="1" id="bn" aria-label="The day after" ${cur >= T ? 'disabled' : ''}>›</button></div></div>
+  return `<div class="gtop"><div><h1>Body log</h1><p class="soft">All of it is optional. It stays with your lake, and never goes into a picture you share.</p>${cyclic() && C.list.length ? `<p class="since"><b>${since(C)}</b>${C.long ? `<span>${C.at - 1 > C.long ? `${pl(C.at - 1 - C.long, 'day')} later than usual` : C.next <= T ? 'The next one could start any day' : `Next one around ${short(C.next)}, in ${pl(gap_(T, C.next), 'day')}`}</span>` : ''}</p>` : ''}</div><div class="daynav"><button data-a="move" data-v="-1" id="bp" aria-label="The day before">‹</button><b>${cur === T ? 'Today' : short(cur)}</b><button data-a="move" data-v="1" id="bn" aria-label="The day after" ${cur >= T ? 'disabled' : ''}>›</button></div></div>
   <div class="bodygrid"><section class="blog"><h2>Anything sore?</h2><p class="soft">Tap a place. Tap again for worse, and once more to clear it.</p><div class="who">${person()}<div class="aches">${Object.entries(
     ACHES,
   )
@@ -228,24 +245,30 @@ VIEWS.body = () => {
       return `<button id="ac-${k}" data-a="ache" data-v="${k}" data-n="${n}" aria-label="${t}${n ? ', ' + HURT[n] : ''}" aria-pressed="${n > 0}"><span>${t}</span><i></i><i></i><i></i></button>`;
     })
     .join('')}</div></div>
-  <h2>And also</h2><div class="also2"><button class="where" id="period" style="--k:#ee6f86" data-a="period" aria-pressed="${began(cur)}">Period started</button><button class="where" id="sick" style="--k:#8fb7ea" data-a="sick" aria-pressed="${!!b.sick}">Sick day</button><button class="where" id="doc" style="--k:#7fcab8" data-a="doc" aria-pressed="${!!b.doc}">${b.doc ? 'Saw ' + esc(b.doc) : 'Saw a doctor'}</button></div>${b.note ? `<p class="soft" style="margin-top:10px;white-space:pre-line">${esc(b.note)}</p>` : ''}</section>
-  <section class="bstat"><h2>Your cycle</h2>${
-    !C.list.length
-      ? '<p class="soft">Mark the day a period starts. After two of them this shows how long your cycle is and when the next may come.</p>'
-      : C.long
-        ? `<div class="cyc">${ringOf(C)}<dl><div><dt>Usual length</dt><dd>${pl(C.long, 'day')}</dd></div><div><dt>Shortest and longest</dt><dd>${C.low} and ${C.high}</dd></div><div><dt>Next one</dt><dd>${C.next < T ? 'any day' : 'around ' + short(C.next)}</dd>${C.low < C.high ? `<span>${short(add(C.list.at(-1).start, C.low))} to ${short(add(C.list.at(-1).start, C.high))}, going by your past ones</span>` : ''}</div></dl></div>`
-        : '<p class="soft">Mark one more start and this shows how long your cycle is.</p>'
-  }${
-    C.list.length
-      ? `<h3>Every cycle so far</h3>${history_(C)}<p class="soft">${
-          C.known.length > 2
-            ? C.high - C.low <= 7
-              ? `Your last ${C.known.length} stayed within ${pl(C.high - C.low, 'day')} of each other.`
-              : `Your last ${C.known.length} varied by up to ${C.high - C.low} days. If that’s new for you, it’s worth mentioning to a doctor.`
-            : 'The more starts you mark, the better the guess.'
-        }</p>`
-      : ''
-  }${btn('oldperiod', '', 'Add an earlier start date')}
+  <h2>And also</h2><div class="also2">${cyclic() ? `<button class="where" id="period" style="--k:#ee6f86" data-a="period" aria-pressed="${began(cur)}">Period started</button>` : ''}<button class="where" id="sick" style="--k:#8fb7ea" data-a="sick" aria-pressed="${!!b.sick}">Sick day</button><button class="where" id="doc" style="--k:#7fcab8" data-a="doc" aria-pressed="${!!b.doc}">${b.doc ? 'Saw ' + esc(b.doc) : 'Saw a doctor'}</button></div>${b.note ? `<p class="soft" style="margin-top:10px;white-space:pre-line">${esc(b.note)}</p>` : ''}</section>
+  <section class="bstat">${
+    cyclic()
+      ? `<h2>Your cycle</h2>${
+          !C.list.length
+            ? '<p class="soft">Mark the day a period starts. After two of them this shows how long your cycle is and when the next may come.</p>'
+            : C.long
+              ? `<div class="cyc">${ringOf(C)}<dl><div><dt>Usual length</dt><dd>${pl(C.long, 'day')}</dd></div><div><dt>Shortest and longest</dt><dd>${C.low} and ${C.high}</dd></div><div><dt>Next one</dt><dd>${C.next < T ? 'any day' : 'around ' + short(C.next)}</dd>${C.low < C.high ? `<span>${short(add(C.list.at(-1).start, C.low))} to ${short(add(C.list.at(-1).start, C.high))}, going by your past ones</span>` : ''}</div></dl></div>`
+              : '<p class="soft">Mark one more start and this shows how long your cycle is.</p>'
+        }${
+          C.list.length
+            ? `<h3>Every cycle so far</h3>${history_(C)}<p class="soft">${
+                C.known.length > 2
+                  ? C.high - C.low <= 7
+                    ? `Your last ${C.known.length} stayed within ${pl(C.high - C.low, 'day')} of each other.`
+                    : `Your last ${C.known.length} varied by up to ${C.high - C.low} days. If that’s new for you, it’s worth mentioning to a doctor.`
+                  : 'The more starts you mark, the better the guess.'
+              }</p>`
+            : ''
+        }${btn('oldperiod', '', 'Add an earlier start date')}`
+      : set().cycle === undefined
+        ? `<div class="asked"><h2>Do you want to track periods?</h2><p class="soft">It adds one button and shows your cycle here. You can change this any time.</p><div class="duo">${btn('cycle', 1, 'Yes, add it')}${btn('cycle', 0, 'No, leave it out')}</div></div>`
+        : ''
+  }
   <h2>Aches, last three months</h2>${
     tally.length
       ? `<div class="tally">${tally.map(([p, ks]) => `<div><span>${ACHES[p]}</span><i style="width:${Math.round((ks.length / top) * 100)}%"></i><b>${ks.length}</b></div>`).join('')}</div>${habit ? `<p class="soft">${habit[1].filter(near).length} of ${habit[1].length} “${ACHES[habit[0]].toLowerCase()}” days were within a few days of a period starting.</p>` : ''}`
@@ -271,7 +294,18 @@ VIEWS.body = () => {
           .join('')}</ul>`
       : ''
   }
-  <p class="soft sm" style="margin-top:22px">These are sums from the days you marked, so dates ahead are guesses. They aren't medical advice and shouldn't be used to plan or prevent a pregnancy. If something is new, very painful or worrying, please see a doctor.</p></section></div>`;
+  <p class="soft sm" style="margin-top:22px">These are sums from the days you marked, so dates ahead are guesses. They aren't medical advice${cyclic() ? " and shouldn't be used to plan or prevent a pregnancy" : ''}. If something is new, very painful or worrying, please see a doctor.</p>
+  <h2>Make it look like you</h2><div class="also2">${Object.entries(HAIRS)
+    .map(
+      ([k, t]) =>
+        `<button class="where" id="hair-${k}" style="--k:#c3b1f5" data-a="hair" data-v="${k}" aria-pressed="${looks().hair === k}">${t}</button>`,
+    )
+    .join('')}</div><div class="skins" role="group" aria-label="Skin">${SKINS.map(
+    ([c], i) =>
+      `<button id="skin-${i}" style="--k:${c}" data-a="skin" data-v="${i}" aria-label="Skin ${i + 1} of ${SKINS.length}" aria-pressed="${looks().skin === i}"></button>`,
+  ).join(
+    '',
+  )}</div>${set().cycle === undefined ? '' : btn('cycle', cyclic() ? 0 : 1, cyclic() ? 'Leave periods out' : 'Track periods too')}</section></div>`;
 };
 PARENT.body = 'journal';
 Object.assign(A, {
@@ -322,6 +356,15 @@ Object.assign(A, {
       [['on', 'First day of the period', 'date', '', `required max="${now()}"`]],
       (r) => DATE.test(r.on) && r.on <= now() && editBody(r.on, (b) => (b.period = 1)),
     );
+  },
+  hair(v) {
+    put('settings', 'main', { ...set(), hair: v });
+  },
+  skin(v) {
+    put('settings', 'main', { ...set(), skin: +v });
+  },
+  cycle(v) {
+    put('settings', 'main', { ...set(), cycle: +v });
   },
   quiet() {
     put('settings', 'main', { ...set(), quiet: set().quiet ? 0 : 1 });
