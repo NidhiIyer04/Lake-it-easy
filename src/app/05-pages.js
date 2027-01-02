@@ -227,7 +227,7 @@ const VIEWS = {
         `<a id="dr-${k}" style="--p:${['#f0b45a', '#5fa8a0', '#d9667a', '#7a68c4', '#8bb368', '#e98a5f', '#4f8fc4', '#c77bb0', '#d9a03f', '#5fa8a0', '#b06fae'][j]}" href="#${k}"${j === 0 || (j === D.length - 1 && D.length % 2 === 0) ? ' class="wide"' : ''}><span class="slip">${DRAWN[i] || sv(i)}<span><b>${t}</b>${s ? `<small>${s}</small>` : ''}</span></span><i></i></a>`,
     ).join(
       '',
-    )}</div><button class="calm" id="breathe-1" data-a="breathe">${sv('moon')}<span><b>Breathe with the moon</b><small>One quiet minute</small></span></button>`;
+    )}</div><button class="calm" id="breathe-1" data-a="breathe">${sv('moon')}<span><b>Breathe with the moon</b><small>One quiet minute</small></span></button>${aboutLinks()}`;
   },
   books() {
     return shelf();
@@ -259,5 +259,10 @@ const VIEWS = {
     return `<h1>Lake settings</h1>${f('wx', 'Weather today', ['auto', ...WXS], set().wx?.k === now() ? set().wx.v : 'auto')}${f('season', 'Season', ['auto', ...SEASONS], set().season || 'auto')}${f('sky', 'Time of day', ['auto', ...HOURS], set().sky || 'auto')}${f('cur', 'Money', ['auto', ...MONEY], set().cur || 'auto')}<p style="display:flex;gap:4px 28px;flex-wrap:wrap;margin-top:20px">${btn('name', '', 'Change my name')}${btn('copy', '', 'Copy a backup')}${btn('savefile', '', 'Save a backup file')}${btn('restore', '', 'Bring in a backup')}</p><h2 style="margin-top:28px">Make it yours</h2><p style="display:flex;gap:4px 28px;flex-wrap:wrap"><a class="link" href="#habits">My buildings</a><a class="link" href="#watch">What I like watching</a><a class="link" href="#post">What my letters are about</a><a class="link" href="#move">What to go easy on</a><a class="link" href="#body">The body log</a></p><p class="soft sm" style="margin-top:14px">${local ? 'Your lake is kept in this browser, on this device, and nobody else can see it. Clearing the cache is fine, but clearing cookies and site data empties it. A backup file brings it all back.' : 'Your lake is kept in your Claude account, and only you can see it.'}</p>${local ? btn('empty', '', 'Empty this lake') : ''}`;
   },
 };
+// The one-file version has no other pages to link to. Only the site has a manifest.
+const aboutLinks = () =>
+  document.querySelector('link[rel=manifest]')
+    ? '<p class="soft" style="display:flex;gap:4px 28px;flex-wrap:wrap;margin-top:24px"><a class="link" id="how" href="how/">Watch how it works</a><a class="link" href="about/">About</a></p>'
+    : '';
 const del = (c, i) =>
   `<button class="link" id="x-${esc(i)}" data-a="del" data-c="${c}" data-v="${esc(i)}">Remove</button>`;

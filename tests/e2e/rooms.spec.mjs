@@ -85,3 +85,11 @@ test('Dawdle is only downloaded when its door is opened', async ({ page }) => {
   await expect(page.locator('#say2')).toBeVisible();
   expect(got).toHaveLength(1);
 });
+
+test('the film about how it works can be found from inside the lake', async ({ page }) => {
+  await openLake(page);
+  await page.goto('./#drawer');
+  await page.getByRole('link', { name: 'Watch how it works' }).click();
+  await expect(page.getByRole('heading', { name: 'How it works' })).toBeVisible();
+  await expect(page.locator('video')).toBeVisible();
+});
