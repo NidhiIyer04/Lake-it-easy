@@ -2,6 +2,7 @@
 import { chromium } from '@playwright/test';
 import { spawn } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 
 const at = (f) => new URL(`../public/${f}`, import.meta.url);
@@ -35,7 +36,9 @@ const shot = await page.screenshot({ clip: { x: 0, y: 0, width: 1200, height: 63
 await browser.close();
 server.kill();
 
-await sharp(shot).jpeg({ quality: 82, mozjpeg: true }).toFile(at('og.jpg').pathname);
+await sharp(shot)
+  .jpeg({ quality: 82, mozjpeg: true })
+  .toFile(fileURLToPath(at('og.jpg')));
 const icon = readFileSync(at('icon.svg'));
 const png = (size) =>
   sharp(icon).resize(size).png({ compressionLevel: 9, palette: true }).toBuffer();

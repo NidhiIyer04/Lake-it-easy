@@ -2,6 +2,7 @@
 import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { execSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { buildSync, transformSync } from 'esbuild';
 
 const root = new URL('../', import.meta.url);
@@ -30,7 +31,7 @@ const js = transformSync(`{\n${source}\n}`, { minify: true, target: 'es2022' }).
 const shell = read('src/index.html');
 // The village is a real module that uses three.js, so it is bundled rather than joined.
 const village = buildSync({
-  entryPoints: [new URL('src/village/village.js', root).pathname],
+  entryPoints: [fileURLToPath(new URL('src/village/village.js', root))],
   bundle: true,
   minify: true,
   write: false,

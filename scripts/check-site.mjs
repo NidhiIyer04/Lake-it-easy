@@ -1,8 +1,9 @@
 // Checks the built site: links, meta tags, structured data, sitemap and file sizes.
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { globSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 
-const dist = new URL('../dist/', import.meta.url).pathname;
+const dist = fileURLToPath(new URL('../dist/', import.meta.url));
 const read = (f) => readFileSync(dist + f, 'utf8');
 const problems = [];
 const check = (ok, message) => ok || problems.push(message);
