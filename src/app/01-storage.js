@@ -283,6 +283,35 @@ function clean(t) {
   }
   return r;
 }
+/* Two devices, one lake. Nothing from either side is lost: what only one of them has is kept,
+   a habit counts the higher number, and two different notes for one day are both kept. Doing it
+   twice changes nothing. It can't know what was removed on purpose, so that comes back. */
+function combine(mine, theirs, name) {
+  if (mine === undefined || mine === null || mine === '') return theirs;
+  if (theirs === undefined || theirs === null || theirs === '' || mine === theirs) return mine;
+  if (Array.isArray(mine) && Array.isArray(theirs)) {
+    const all = mine.map((x) => {
+      const same = x?.t && theirs.find((y) => y?.t === x.t);
+      return same ? combine(x, same) : x;
+    });
+    const has = new Set(all.map((x) => x?.t || JSON.stringify(x)));
+    return [...all, ...theirs.filter((y) => !has.has(y?.t || JSON.stringify(y)))];
+  }
+  if (typeof mine === 'object' && typeof theirs === 'object') {
+    const o = { ...mine };
+    for (const k of Object.keys(theirs))
+      o[k] = combine(mine[k], theirs[k], name === 'h' || name === 'pain' ? 'count' : k);
+    return o;
+  }
+  if (name === 'count') return Math.max(+mine || 0, +theirs || 0);
+  if (name === 'note') {
+    if (mine.includes(theirs)) return mine;
+    return theirs.includes(mine) ? theirs : mine + '\n\n' + theirs;
+  }
+  if (typeof mine === 'boolean') return mine || theirs;
+  if (name === 'start') return mine < theirs ? mine : theirs;
+  return mine || theirs; // a 0 means it was never set
+}
 async function boot() {
   const u = window.claude?.use;
   if (!u) return goLocal();

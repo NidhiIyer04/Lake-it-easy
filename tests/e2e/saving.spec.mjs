@@ -203,3 +203,17 @@ test('five years of days open and save quickly', async ({ page, browserName }) =
   expect(open).toBeLessThan(5000);
   expect(tap).toBeLessThan(100);
 });
+
+test('a lake from another device is added to this one, and can be undone', async ({ page }) => {
+  await openLake(page);
+  await page.click('#h-read');
+  const before = await saved(page);
+  const other = { ...emptyBackup, days: { '2027-03-01': { h: { read: 1 }, note: 'Elsewhere' } } };
+  await bringIn(page, JSON.stringify(other), 'add');
+  await expect(page.locator('#toast')).toContainText('one now');
+  await expect.poll(async () => (await saved(page))['days/2027-03-01']?.note).toBe('Elsewhere');
+  expect((await saved(page))['days/2027-03-04'].h.read).toBe(1);
+  await page.click('#toast button');
+  await expect.poll(async () => (await saved(page))['days/2027-03-01']).toBe(undefined);
+  expect(await saved(page)).toEqual(before);
+});

@@ -39,10 +39,11 @@ export const saved = (page) =>
       }),
   );
 
-export async function bringIn(page, text) {
+export async function bringIn(page, text, how = 'swap') {
   await page.goto('./#settings');
   await page.click('#restore-');
   await page.fill('#f-t', text);
+  await page.selectOption('#f-how', how);
   await page.click('#ff .go');
 }
 

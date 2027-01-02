@@ -374,7 +374,21 @@ const A = {
       'Bring in a backup',
       [
         ['file', 'Choose a backup file', 'file', '', 'accept=".json,application/json"'],
-        ['t', 'Or paste the backup you copied. It replaces what is here now.', 'area', ''],
+        ['t', 'Or paste the backup you copied', 'area', ''],
+        ...(set().start
+          ? [
+              [
+                'how',
+                'What about the lake that’s here now?',
+                'sel',
+                'add',
+                [
+                  ['add', 'Keep it and add this to it'],
+                  ['swap', 'Replace it with this'],
+                ],
+              ],
+            ]
+          : []),
       ],
       (r) => {
         const c = clean(r.t);
@@ -389,8 +403,8 @@ const A = {
               for (const [k, v] of Object.entries(o[n] || {})) put(n, k, v);
             }
           };
-        swap(c);
-        toast('Your lake is back', () => swap(old));
+        swap(r.how === 'add' ? combine(old, c) : c);
+        toast(r.how === 'add' ? 'The two lakes are one now' : 'Your lake is back', () => swap(old));
       },
     );
     $('f-file').onchange = async (e) => {

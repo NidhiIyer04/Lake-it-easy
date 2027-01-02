@@ -784,7 +784,7 @@ void main(){
     bowLamp.position.set(0.86, 0.62, 0);
     boat.add(sail, bowLamp);
     boat.scale.setScalar(fit(0.8, 0.84, 1.05));
-    boat.position.set(fit(jx + 1.95, 2.62, jx + 2.4), 0, sz + fit(2.05, 0.7, 1.5));
+    boat.position.set(fit(jx + 1.95, 0.05, jx + 2.4), 0, sz + fit(2.05, 2.5, 1.5));
     boat.rotation.y = 0.28;
     world.add(boat);
 

@@ -60,7 +60,7 @@ I wanted one place for a whole year: habits, plans, books, goals and a journal. 
 
 ## Technical choices
 
-**No server.** Free to host, nothing to leak, and it works offline. The cost is that a lake lives on one device, so backups have to be easy.
+**No server.** Free to host, nothing to leak, and it works offline. The cost is that a lake lives on one device, so backups have to be easy. Two devices are kept in step by hand: a backup from one can be added to the lake on the other, and nothing already there is removed.
 
 **IndexedDB, one record per day.** The first version kept everything in one block of localStorage and rewrote all of it on every tap. Now a tap writes one small record, so five years of days save as fast as one.
 

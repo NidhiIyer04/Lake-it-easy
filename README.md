@@ -51,6 +51,6 @@ A tap calls an action, which calls `put()`. That saves one record and asks for a
 
 ## Where your days are kept
 
-In your own browser, in IndexedDB, and nowhere else. Clearing the browser **cache** doesn't touch them. Clearing **cookies and site data** does, so the app reminds you to save a backup file now and then. **Drawer → The lake → Bring in a backup** restores it, on any device.
+In your own browser, in IndexedDB, and nowhere else. Clearing the browser **cache** doesn't touch them. Clearing **cookies and site data** does, so the app reminds you to save a backup file now and then. **Drawer → The lake → Bring in a backup** restores it, on any device. If that device already has a lake, you can add the two together or swap one for the other.
 
 Fonts: Gowun Batang, Gowun Dodum, Caprasimo and Gaegu, under the SIL Open Font License.
