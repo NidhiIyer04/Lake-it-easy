@@ -13,6 +13,7 @@ const base = new URL(site).pathname;
 const pages = [
   'index.html',
   'about/index.html',
+  'how/index.html',
   'privacy/index.html',
   'terms/index.html',
   '404.html',

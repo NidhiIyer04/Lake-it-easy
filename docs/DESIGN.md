@@ -4,7 +4,7 @@ Notes on the decisions behind Lake It Easy, so I remember the reasons and not on
 
 ## The name
 
-A wick is the part of a lantern that burns, and mere is an old word for a lake.
+Lake It Easy is "take it easy", on a lake. It was called Wickmere before that, from the wick of a lantern and an old word for a lake, but nobody could guess what it meant.
 
 ## Where it started
 

@@ -16,7 +16,7 @@ const scan = async (page) => {
 
 test('the welcome and the written pages pass', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  for (const path of ['./', 'about/', 'privacy/', 'terms/']) {
+  for (const path of ['./', 'about/', 'how/', 'privacy/', 'terms/']) {
     await page.goto(path);
     await expect(page.locator('h1:visible').first()).toBeVisible();
     expect(await scan(page), path).toEqual([]);

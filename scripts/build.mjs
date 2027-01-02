@@ -115,6 +115,7 @@ function site() {
     "img-src 'self' data: blob:",
     "font-src 'self'",
     `connect-src 'self'${count ? ` https://${count}.goatcounter.com` : ''}`,
+    "media-src 'self'",
     "manifest-src 'self'",
     "worker-src 'self'",
     "form-action 'none'",
@@ -191,7 +192,7 @@ function site() {
       )
       .replace(
         '<!-- links -->',
-        '<p class="hand2 small-links"><a href="about/">About</a> <a href="privacy/">Privacy</a> <a href="terms/">Terms</a></p>',
+        '<p class="hand2 small-links"><a href="about/">About</a> <a href="how/">How it works</a> <a href="privacy/">Privacy</a> <a href="terms/">Terms</a></p>',
       )
       .replace('<!-- scripts -->\n', () => `<script src="${files.js}"></script>\n${counter('')}`),
   );
@@ -234,6 +235,11 @@ function site() {
     ld(questions),
   );
   page(
+    'how',
+    'How it works',
+    'A short film about how Lake It Easy is made: saving, the 3D village, the planner, and working offline.',
+  );
+  page(
     'privacy',
     'Privacy',
     'Your days stay in your own browser. What Lake It Easy stores, what it never sees, and how to erase it.',
@@ -241,7 +247,7 @@ function site() {
   page('terms', 'Terms', 'The terms for using Lake It Easy.');
   page('404', 'Page not found', 'This page does not exist.');
 
-  const pages = ['', 'about/', 'privacy/', 'terms/'];
+  const pages = ['', 'about/', 'how/', 'privacy/', 'terms/'];
   write(
     'sitemap.xml',
     `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map((p) => `  <url><loc>${url}${p}</loc></url>`).join('\n')}\n</urlset>\n`,
